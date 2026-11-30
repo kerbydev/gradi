@@ -1,72 +1,79 @@
 # Gradi
 
-Gradi is a client-side academic grade tracker built with Vite, vanilla JavaScript, and Supabase. User data is protected with Supabase Row Level Security (RLS).
+Gradi is an academic tracking and forecasting app for MSU-IIT students. The frontend uses Vite and vanilla JavaScript. Laravel is the application API and database access layer. Supabase remains the authentication provider; authenticated frontend requests send the Supabase access token to Laravel, which verifies it with the existing `supabase.auth` middleware.
 
 ## Requirements
 
 - Node.js 20.19+ or 22.12+
 - npm
-- A Supabase project
+- PHP 8.5 for the Laravel backend (or another version satisfying its dependency platform requirements)
+- Composer
+- The existing Supabase project and PostgreSQL database
 
-## Local setup
+## Configuration
 
-From the project directory:
+Configure the existing Laravel backend environment for the PostgreSQL connection and Supabase Auth URL and publishable key. Configure the frontend `.env` with:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase project URL used by Supabase Auth |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key used by Supabase Auth |
+| `VITE_API_BASE_URL` | Laravel API origin, for example `http://localhost:8000` |
+
+Never put a database password or Supabase secret/service-role key in frontend configuration.
+
+The existing Supabase schema is already part of this project. **Do not run schema reset, refresh, or migration commands against the existing database as setup.** This implementation uses the existing academic tables and adds no database migration.
+
+## Run locally
+
+From the outer project directory, start Laravel in one terminal:
 
 ```powershell
-npm install
-Copy-Item .env.example .env
+cd .\backend
+composer install
+php artisan serve
 ```
 
-Set the following values in `.env` using **Supabase Dashboard → Project Settings → API**:
-
-| Variable | Value |
-| --- | --- |
-| `VITE_SUPABASE_URL` | Project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (client) key |
-
-Only the publishable key belongs in this browser app. Never use a Supabase secret or service-role key in `.env`, source code, or a frontend deployment.
-
-Before using the app, open **Supabase Dashboard → SQL Editor**, run the complete `database/schema.sql`, and use `database/rls_tests.sql` to manually check isolation with two accounts. Configure **Authentication → URL Configuration** with your local app URL (`http://localhost:5173`) and the applicable recovery redirect URL. Email confirmation behavior is configured under **Authentication → Providers → Email**.
-
-Start the development server:
+From the outer project directory, start Vite in another terminal:
 
 ```powershell
+cd .\Gradi
+npm install
 npm run dev
 ```
 
-## Scripts
+Open the local Vite URL and sign in through Supabase Auth. The backend must be reachable at `VITE_API_BASE_URL`, and Laravel's CORS configuration must allow the frontend origin.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm test` | Run the Vitest suite once |
-| `npm run build` | Create the production bundle in `dist/` |
-| `npm run preview` | Preview the production bundle locally |
+## Checks
 
-## Deployment
-
-For Vercel or Netlify, use `npm run build` as the build command and `dist` as the output directory. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the deployment environment, then add the live domain and the app's recovery redirect URL under **Supabase Dashboard → Authentication → URL Configuration**.
-
-## Project map
-
-```text
-database/
-  schema.sql                 Supabase tables, triggers, RLS, and functions
-  rls_tests.sql              Manual two-account RLS test procedure
-public/                       Static public assets
-src/
-  css/                        Design tokens and application styles
-  js/
-    api/                      Supabase data-access modules
-    auth/                     Supabase authentication flows
-    components/                Shared UI components
-    config/                    Routes and app configuration
-    pages/                     Route-level views
-    services/                  Pure grade, prediction, GWA, and analytics logic
-    state/                     Client session state
-    utils/                     DOM, formatting, validation, and error helpers
-  main.js                     App shell and page/router wiring
-index.html                     Vite HTML entry point
+```powershell
+npm test
+npm run build
 ```
 
-The `.env` file is ignored by Git; `.env.example` contains placeholders only.
+From `backend/`, use `php artisan route:list --path=api` to inspect routes and `php artisan test` to run Laravel tests.
+
+## Academic record import
+
+The Import records page accepts the downloadable Gradi CSV template. It previews and validates rows before sending selected records to Laravel. Possible duplicate subject codes are flagged and existing records are not overwritten. The workflow does not log in to, scrape, or directly integrate with MyIIT; convert an official export to the provided template or enter records manually.
+
+## Configurable eligibility information
+
+Scholarship screening data is kept in `backend/config/scholarships.php`. Honors policy notes and missing criteria are in `backend/config/academic_policies.php`. These screens are informational and do not make official university decisions. Verify current requirements with MSU-IIT OASG and the Registrar.
+
+## Structure
+
+```text
+src/
+  css/            Shared design tokens and page styles
+  js/api/         Laravel API clients
+  js/auth/        Supabase authentication flows
+  js/components/  Shared interface components
+  js/pages/       Route-level views
+  js/services/    Grade, prediction, GWA, and analytics utilities
+backend/
+  app/Http/       Auth middleware and Laravel API controllers
+  app/Services/   Academic calculations
+  config/         Configurable policy and scholarship information
+  routes/api.php  Authenticated and public API routes
+```

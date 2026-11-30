@@ -96,32 +96,35 @@ Gradi/
 ### Core Color Palette
 | Token | Value | Semantic Meaning |
 | :--- | :--- | :--- |
-| `--bg` | `#0B0B0D` | Deep canvas background |
-| `--surface` | `#1C1C1F` | Default card and sidebar background |
-| `--surface-2` | `#242427` | Elevated surfaces, secondary buttons, inputs |
-| `--surface-hover` | `#2A2A2F` | Hover state for interactive surface elements |
-| `--text` | `#FFFFFF` | Primary high-contrast typography |
-| `--text-muted` | `#A1A1AA` | Secondary typography, table headers, descriptions |
-| `--text-subtle` | `#92929A` | Tertiary helper labels |
-| `--accent` | `#55C99A` | Mint green primary brand accent |
-| `--accent-hover` | `#70D6AC` | Interactive hover state for accent controls |
-| `--accent-soft` | `rgba(85, 201, 154, 0.12)` | Subtle tint for active navigation & badges |
-| `--border` | `#303035` | 1px border for cards, inputs, dividers |
-| `--border-strong`| `#45454D` | Higher-contrast borders and scrollbars |
+| `--bg` | `#0D1117` | Deep canvas background |
+| `--surface` | `#151B23` | Default card and sidebar background |
+| `--surface-2` | `#1C2632` | Elevated surfaces, secondary buttons, inputs |
+| `--surface-hover` | `#24303D` | Hover state for interactive surface elements |
+| `--text` | `#F3F6FA` | Primary high-contrast typography |
+| `--text-muted` | `#9AA8B7` | Secondary typography, table headers, descriptions |
+| `--text-subtle` | `#758395` | Tertiary helper labels |
+| `--accent` | `#8BDBB1` | Mint green primary brand accent |
+| `--accent-hover` | `#A2E8C4` | Interactive hover state for accent controls |
+| `--accent-soft` | `rgba(139, 219, 177, 0.12)` | Subtle tint for active navigation & badges |
+| `--secondary-accent` | `#8CA8FF` | Secondary visual accent |
+| `--border` | `#283342` | 1px border for cards, inputs, dividers |
+| `--border-strong`| `#3A4859` | Higher-contrast borders and scrollbars |
 | `--danger` | `#F87171` | Error states, overdue badges, delete buttons |
 | `--warning` | `#FBBF24` | Incomplete weights, warnings, caution alerts |
 | `--info` | `#60A5FA` | Informational status indicators |
 
 ### Sizing, Spacing & Breakpoints
-- **Font**: Inter / system-ui (`--font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`).
-- **Sidebar Width**: `248px` (`--sidebar-width`).
-- **Content Max Width**: `1200px` (`--content-width`).
+- **Font**: Inter when available, followed by a system sans-serif stack.
+- **Sidebar Width**: `252px` (`--sidebar-width`).
+- **Content Max Width**: `1320px` (`--content-width`).
 - **Border Radii**:
-  - Inputs / Buttons: `8px` (`--radius-input`)
-  - Controls: `10px` (`--radius-control`)
-  - Cards / Modals: `14px` (`--radius-card`)
+  - Inputs / Buttons: `12px` (`--radius-input`)
+  - Controls: `14px` (`--radius-control`)
+  - Cards: `18px` (`--radius-card`); panels: `20px` (`--radius-panel`)
+- **Spacing**: 4px base, with `--space-*` increments.
+- **Transitions**: 180ms and 220ms; reduced-motion preferences are respected.
 - **Responsive Breakpoints**:
-  - Desktop: `> 1023px` (Fixed 248px sidebar, wide tables)
+  - Desktop: `> 1023px` (Fixed 252px sidebar, wide tables)
   - Tablet: `768px - 1023px` (Drawer navigation, 2-column grids)
   - Mobile: `<= 767px` (Tables convert to stacked cards via `td[data-label]`)
   - Narrow Mobile: `<= 639px` (Single column grids, full-width buttons)
@@ -137,13 +140,14 @@ This section shows which JavaScript files create or toggle specific CSS classes.
 | :--- | :--- | :--- | :--- |
 | `main.js` | `<div class="app-shell">` | `.app-shell` | Root wrapper for authenticated layout |
 | `main.js` | `<main class="auth-layout">` | `.auth-layout` | Centered layout for public pages (login, register) |
-| `main.js` | `<main class="main-content">` | `.main-content` | Main content area with `margin-left: 248px` |
-| `main.js` | `<div class="main-content__inner">` | `.main-content__inner` | Max-width 1200px centered page container |
+| `main.js` | `<main class="main-content">` | `.main-content` | Main content area with `margin-left: 252px` |
+| `main.js` | `<div class="main-content__inner">` | `.main-content__inner` | Max-width 1320px centered page container |
 | `sidebar.js` | `<aside class="sidebar">` | `.sidebar` | Fixed navigation bar |
 | `sidebar.js` | `classList.toggle('sidebar--open')` | `.sidebar--open` | Slides in drawer on screens `<= 1023px` |
-| `sidebar.js` | `<a class="sidebar__brand">` | `.sidebar__brand` | Logo link at top of sidebar |
-| `sidebar.js` | `<nav class="sidebar__nav">` | `.sidebar__nav` | Container for nav links |
-| `sidebar.js` | `<a class="sidebar__link">` | `.sidebar__link` | Navigation item link |
+| `sidebar.js` | `.sidebar__brand`, `.sidebar__brand-mark` | `.sidebar__brand` | Gradi identity and icon at top of sidebar |
+| `sidebar.js` | `.sidebar__group`, `.sidebar__group-label` | `.sidebar__nav` | Navigation grouped by workspace, tools, insights, and account |
+| `sidebar.js` | `.sidebar__link`, `.sidebar__icon` | `.sidebar__link` | Icon navigation item; Demo is not in normal navigation |
+| `sidebar.js` | `.sidebar__profile`, `.sidebar__sign-out` | `.sidebar__profile` | Account summary and functional sign-out action |
 | `main.js` | `link.setAttribute('aria-current', 'page')` | `.sidebar__link[aria-current="page"]` | Active route indicator (accent highlight) |
 | `sidebar.js` | `<header class="top-bar">` | `.top-bar` | Sticky top header containing semester switcher |
 | `sidebar.js` | `<label class="semester-switcher">` | `.semester-switcher` | Active semester dropdown wrapper |
@@ -212,11 +216,12 @@ On mobile devices (`@media (max-width: 767px)`), tables automatically morph into
   - `classifyAssessments(assessments)` (extracts overdue vs. upcoming within 14 days)
   - `sumSubjectUnits(subjects)`
 - **UI Sections**:
-  - Page Heading (`.page-heading`)
-  - 3-Column Stats Grid (`.stats-grid`): Current Semester GWA, Cumulative GWA, Enrolled Units
-  - Quick Action Links (`.dashboard-quick-actions__links`): Semesters, Subjects, Assessments, GWA
-  - Current Subjects List (`.dashboard-subject-list`): Subject code, name, unit count, and current grade
-  - Lower Grid (`.dashboard-lower-grid`): Overdue/Upcoming Assessments and Recent Audit Activity Feed
+  - Friendly Page Heading (`.page-heading`) with configured full name and selected semester context when available.
+  - GWA Hero (`.dashboard-gwa-hero`): current-semester GWA plus a secondary unit count included in that calculation. No target GWA or progress percentage is implied.
+  - Supporting Stats (`.dashboard-stats`): subjects, total units, completed assessments, and upcoming assessments.
+  - Current Subjects List (`.dashboard-subject-list`): subject code/name, current average, final grade, units, and a scores/in-progress indicator.
+  - Lower Grid (`.dashboard-lower-grid`): overdue/upcoming assessments and recent activity when available.
+  - Performance chart when completed assessment averages are available.
 
 ### 2. Subjects (`src/js/pages/subjects.js`)
 - **Data Hook**: Calls `listSubjects(semesterId)`, `createSubject()`, `updateSubject()`, `deleteSubject()`.

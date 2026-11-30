@@ -1,12 +1,13 @@
 import { h } from '../utils/dom.js'
 import {
-  listSemesters,
   createSemester,
   updateSemester,
   setActiveSemester,
   archiveSemester,
   deleteSemester
 } from '../api/semestersApi.js'
+
+import { listSemestersFromLaravel } from '../api/laravelSemestersApi.js'
 import { validateAcademicYear } from '../utils/validate.js'
 import { toast } from '../components/notifications.js'
 import { openModal, confirmDialog } from '../components/modal.js'
@@ -92,7 +93,7 @@ export async function render(container) {
   async function load() {
     list.replaceChildren(h('div', { className: 'skeleton', ariaLabel: 'Loading semesters' }))
     try {
-      const semesters = await listSemesters()
+      const semesters = await listSemestersFromLaravel()
       if (disposed) return
       if (!semesters.length) {
         list.replaceChildren(h('div', { className: 'empty-state' }, [

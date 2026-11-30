@@ -10,6 +10,7 @@ import { authErrorMessage, signOut, updatePassword } from '../auth/auth.js'
 import { session } from '../state/session.js'
 import { dataErrorMessage } from '../utils/apiError.js'
 import { h } from '../utils/dom.js'
+import { buildAcademicRecordsExport } from '../services/academicRecordsExport.js'
 
 const DELETE_PHRASE = 'DELETE MY DATA'
 
@@ -289,14 +290,13 @@ export async function render(container) {
     exportButton.disabled = true
     try {
       const [records, profiles] = await Promise.all([loadAcademicRecords(), listGradingProfiles()])
-      const exportedSubjects = records.subjects.map(({ final_grade, ...subject }) => subject)
-      downloadJson({
-        exported_at: new Date(date).toISOString(),
+      downloadJson(buildAcademicRecordsExport({
+        exportedAt: new Date().toISOString(),
         profile: records.profile,
         semesters: records.semesters,
-        subjects: exportedSubjects,
-        grading_profiles: profiles
-      })
+        subjects: records.subjects,
+        gradingProfiles: profiles
+      }))
       toast('Your JSON export is ready.')
     } catch (error) {
       toast(dataErrorMessage(error, 'Could not export your data.'), 'error')

@@ -1,30 +1,23 @@
-import { supabase } from '../supabase.js'
+import { apiRequest } from './http.js'
 
-function requireSupabase() {
-  if (!supabase) throw new Error('Supabase is not configured.')
+async function sendRuleRequest(path, options = {}) {
+  const response = await apiRequest(path, { ...options, authenticated: true })
+  if (response?.success !== true || !('data' in response)) {
+    throw new Error('Invalid response from the Laravel grading rules API.')
+  }
+  return response.data
 }
 
-export async function createGradingRule(values) {
-  requireSupabase()
-  const { data, error } = await supabase.from('grading_rules').insert(values).select().single()
-  if (error) throw error
-  return data
+export function createGradingRule(values) {
+  return sendRuleRequest('/api/grading-rules', { method: 'POST', body: values })
 }
 
-export async function updateGradingRule(id, values) {
-  requireSupabase()
-  const { data, error } = await supabase
-    .from('grading_rules')
-    .update(values)
-    .eq('id', id)
-    .select()
-    .single()
-  if (error) throw error
-  return data
+export function updateGradingRule(id, values) {
+  return sendRuleRequest(`/api/grading-rules/${encodeURIComponent(id)}`, {
+    method: 'PATCH', body: values
+  })
 }
 
 export async function deleteGradingRule(id) {
-  requireSupabase()
-  const { error } = await supabase.from('grading_rules').delete().eq('id', id)
-  if (error) throw error
+  await sendRuleRequest(`/api/grading-rules/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

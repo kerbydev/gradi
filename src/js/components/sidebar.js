@@ -1,90 +1,137 @@
 import { h } from '../utils/dom.js'
 import { authErrorMessage, signOut } from '../auth/auth.js'
 import { toast } from './notifications.js'
-import { getSemesterContext } from '../api/semestersApi.js'
+import { getSemesterContextFromLaravel } from '../api/laravelSemestersApi.js'
 import { updateProfile } from '../api/profileApi.js'
 import { session } from '../state/session.js'
+import { destinations } from '../config/navigation.js'
 
-function setDrawerOpen(open, trigger = null, restoreFocus = true) {
-  const nav = document.querySelector('.sidebar')
-  if (!nav) return
-  const backdrop = document.querySelector('.sidebar-backdrop')
-  nav.classList.toggle('sidebar--open', open)
-  backdrop?.classList.toggle('sidebar-backdrop--visible', open)
-  const hidden = !open && window.innerWidth <= 1023
-  nav.inert = hidden
-  if (hidden) nav.setAttribute('aria-hidden', 'true')
-  else nav.removeAttribute('aria-hidden')
-  const triggers = document.querySelectorAll('.top-bar__menu, .mobile-header .icon-button')
-  triggers.forEach(button => button.setAttribute('aria-expanded', String(open)))
-  if (open) nav.querySelector('a[href], button:not(:disabled), select:not(:disabled)')?.focus()
-  else if (restoreFocus) (trigger || triggers[0])?.focus()
+const iconPaths = {
+  home: ['M3 11l9-8 9 8', 'M5 10v10h14V10'],
+  plan: ['M4 7h10', 'M18 7h2', 'M4 17h2', 'M10 17h10', 'M14 5v4h4V5z', 'M6 15v4h4v-4z'],
+  records: ['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z', 'M5 17a3 3 0 0 1 3-3h11'],
+  explore: ['M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.7 1.1-6.1L3.2 9.4l6.1-.8z'],
+  settings: ['M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M12 3v2.5', 'M12 18.5V21', 'M3 12h2.5', 'M18.5 12H21'],
+  account: ['M20 21a8 8 0 0 0-16 0', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],
+  signOut: ['M10 17l5-5-5-5', 'M15 12H3', 'M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6']
 }
 
-function installDrawerKeyboardHandler() {
-  if (installDrawerKeyboardHandler.installed) return
-  installDrawerKeyboardHandler.installed = true
+function icon(name, className = 'sidebar__icon') {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('class', className)
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.7')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  for (const data of iconPaths[name] ?? []) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', data)
+    svg.appendChild(path)
+  }
+  return svg
+}
+
+function setAccountMenu(open, restoreFocus = false) {
+  const button = document.querySelector('.sidebar__account-button')
+  const menu = document.querySelector('.account-menu')
+  if (!button || !menu) return
+  menu.hidden = !open
+  button.setAttribute('aria-expanded', String(open))
+  if (open) menu.querySelector('a, button')?.focus()
+  else if (restoreFocus) button.focus()
+}
+
+function installAccountMenuHandlers() {
+  if (installAccountMenuHandlers.installed) return
+  installAccountMenuHandlers.installed = true
+  document.addEventListener('click', (event) => {
+    const menu = document.querySelector('.account-menu')
+    if (menu && !menu.hidden && !event.target.closest('.sidebar__account')) setAccountMenu(false)
+  })
   document.addEventListener('keydown', (event) => {
-    const nav = document.querySelector('.sidebar')
-    if (!nav?.classList.contains('sidebar--open') || window.innerWidth > 1023) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      setDrawerOpen(false)
-      return
-    }
-    if (event.key !== 'Tab') return
-    const focusable = Array.from(nav.querySelectorAll('a[href], button:not(:disabled), select:not(:disabled)'))
-    if (!focusable.length) return
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (event.shiftKey && (document.activeElement === first || !nav.contains(document.activeElement))) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && (document.activeElement === last || !nav.contains(document.activeElement))) {
-      event.preventDefault()
-      first.focus()
-    }
+    const menu = document.querySelector('.account-menu')
+    if (event.key === 'Escape' && menu && !menu.hidden) setAccountMenu(false, true)
   })
 }
 
-export function closeMobileDrawer(restoreFocus = true) {
-  setDrawerOpen(false, null, restoreFocus)
+export function closeAccountMenu() {
+  setAccountMenu(false)
 }
 
 export function sidebar() {
-  const nav = h('aside', { className: 'sidebar' })
+  installAccountMenuHandlers()
+  const nav = h('aside', { className: 'sidebar', ariaLabel: 'Primary navigation' })
   nav.id = 'primary-sidebar'
-  nav.setAttribute('aria-label', 'Sidebar')
-  const updateDrawerVisibility = () => {
-    const hidden = window.innerWidth <= 1023 && !nav.classList.contains('sidebar--open')
-    nav.inert = hidden
-    if (hidden) nav.setAttribute('aria-hidden', 'true')
-    else nav.removeAttribute('aria-hidden')
+
+  const logo = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  logo.setAttribute('viewBox', '0 0 24 24')
+  logo.setAttribute('width', '22')
+  logo.setAttribute('height', '22')
+  logo.setAttribute('fill', 'none')
+  logo.setAttribute('stroke', 'currentColor')
+  logo.setAttribute('stroke-width', '2')
+  logo.setAttribute('stroke-linecap', 'round')
+  logo.setAttribute('aria-hidden', 'true')
+  const logoPath = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  logoPath.setAttribute('d', 'M19 7.5A8 8 0 1 0 20 12h-7m7 0v5m0-5h-5')
+  logo.appendChild(logoPath)
+  const brand = h('a', { className: 'sidebar__brand', href: '#/dashboard', ariaLabel: 'Gradi home' }, [
+    h('span', { className: 'sidebar__brand-mark' }, [logo])
+  ])
+
+  const list = h('nav', { className: 'sidebar__nav', ariaLabel: 'Main destinations' })
+  for (const destination of destinations) {
+    list.appendChild(h('a', {
+      className: 'sidebar__link',
+      href: destination.href,
+      'data-destination': destination.key
+    }, [icon(destination.icon), h('span', { text: destination.label })]))
   }
-  updateDrawerVisibility()
-  window.addEventListener('resize', updateDrawerVisibility)
-  const brand = h('a', { className: 'sidebar__brand', href: '#/dashboard', text: 'GradeTrack' })
-  const links = [
-    ['Dashboard', '#/dashboard'], ['Semesters', '#/semesters'], ['Subjects', '#/subjects'],
-    ['Assessments', '#/assessments'], ['Grade Calculator', '#/grade-calculator'],
-    ['Predictor', '#/grade-predictor'], ['GWA', '#/gwa'],
-    ['History', '#/history'], ['Analytics', '#/analytics'], ['Demo', '#/demo'], ['Settings', '#/settings']
-  ]
-  const list = h('nav', { className: 'sidebar__nav', ariaLabel: 'Primary navigation' })
-  for (const [label, href] of links) {
-    const link = h('a', { className: 'sidebar__link', href, text: label })
-    link.addEventListener('click', () => {
-      if (nav.classList.contains('sidebar--open')) setDrawerOpen(false)
-    })
-    list.appendChild(link)
+
+  const name = h('strong')
+  const email = h('span', { className: 'account-menu__email' })
+  const avatar = h('span', { className: 'sidebar__avatar' })
+  const signOutLabel = h('span', { text: 'Sign out' })
+  const signOutButton = h('button', { className: 'button button--ghost account-menu__sign-out', type: 'button' }, [
+    icon('signOut'), signOutLabel
+  ])
+  const settingsLink = h('a', { className: 'button button--secondary account-menu__settings', href: '#/settings' }, [
+    icon('settings'), h('span', { text: 'Account settings' })
+  ])
+  const menu = h('div', { className: 'account-menu', id: 'account-menu', hidden: true }, [
+    h('div', { className: 'account-menu__who' }, [name, email]),
+    settingsLink,
+    signOutButton
+  ])
+  const accountButton = h('button', {
+    className: 'sidebar__link sidebar__account-button',
+    type: 'button',
+    'data-destination': 'account',
+    ariaExpanded: 'false',
+    ariaControls: 'account-menu',
+    ariaLabel: 'Open account menu'
+  }, [avatar, h('span', { text: 'Account' })])
+  accountButton.addEventListener('click', () => setAccountMenu(menu.hidden))
+  settingsLink.addEventListener('click', closeAccountMenu)
+  const account = h('div', { className: 'sidebar__account' }, [accountButton, menu])
+
+  nav.refreshAccountSummary = () => {
+    const fullName = session.profile?.full_name?.trim()
+    const userEmail = session.user?.email || ''
+    name.textContent = fullName || userEmail || 'Your account'
+    email.textContent = fullName && userEmail ? userEmail : 'Academic account'
+    avatar.textContent = (fullName || userEmail || 'G').trim().charAt(0).toUpperCase()
   }
-  const signOutButton = h('button', { className: 'button button--ghost', type: 'button', text: 'Sign out' })
+
   let signingOut = false
   signOutButton.addEventListener('click', async () => {
     if (signingOut) return
     signingOut = true
     signOutButton.disabled = true
-    signOutButton.textContent = 'Signing out…'
+    signOutLabel.textContent = 'Signing out…'
     try {
       await signOut()
     } catch (error) {
@@ -92,44 +139,28 @@ export function sidebar() {
     } finally {
       signingOut = false
       signOutButton.disabled = false
-      signOutButton.textContent = 'Sign out'
+      signOutLabel.textContent = 'Sign out'
     }
   })
-  nav.append(brand, list, signOutButton)
+
+  nav.refreshAccountSummary()
+  nav.append(brand, list, account)
   return nav
 }
 
-export function mobileHeader() {
-  installDrawerKeyboardHandler()
-  const header = h('header', { className: 'mobile-header' })
-  header.append(
-    h('button', { className: 'icon-button', type: 'button', ariaLabel: 'Open menu', ariaControls: 'primary-sidebar', ariaExpanded: 'false', text: '☰' }),
-    h('strong', { text: 'GradeTrack' })
-  )
-  header.firstElementChild.addEventListener('click', (event) => {
-    const sidebarElement = document.querySelector('.sidebar')
-    setDrawerOpen(!sidebarElement?.classList.contains('sidebar--open'), event.currentTarget)
-  })
-  return header
-}
-
-export function topBar(title = 'GradeTrack') {
-  installDrawerKeyboardHandler()
+export function topBar(title = 'Home') {
   const header = h('header', { className: 'top-bar' })
+  const heading = h('strong', { className: 'top-bar__title', text: title })
   const select = h('select', { 'data-semester-switcher': '', ariaLabel: 'Selected semester', disabled: true })
   header.append(
-    h('div', { className: 'top-bar__title' }, [h('strong', { text: title })]),
+    heading,
     h('label', { className: 'semester-switcher' }, [
-      h('span', { text: 'Semester' }),
+      h('span', { className: 'visually-hidden', text: 'Semester' }),
       select
     ])
   )
-  const menu = h('button', { className: 'icon-button top-bar__menu', type: 'button', ariaLabel: 'Open menu', ariaControls: 'primary-sidebar', ariaExpanded: 'false', text: '☰' })
-  header.prepend(menu)
-  menu.addEventListener('click', (event) => {
-    const sidebarElement = document.querySelector('.sidebar')
-    setDrawerOpen(!sidebarElement?.classList.contains('sidebar--open'), event.currentTarget)
-  })
+  header.setTitle = (text) => { heading.textContent = text }
+
   let semesters = []
   select.addEventListener('change', async () => {
     const selected = semesters.find(item => item.id === select.value)
@@ -150,7 +181,7 @@ export function topBar(title = 'GradeTrack') {
   header.refreshSemesterSwitcher = async () => {
     const previousId = session.activeSemester?.id
     try {
-      const context = await getSemesterContext()
+      const context = await getSemesterContextFromLaravel()
       semesters = context.semesters
       select.replaceChildren()
       if (!semesters.length) {
@@ -174,6 +205,6 @@ export function topBar(title = 'GradeTrack') {
       toast('Could not load semesters.', 'error')
     }
   }
-  window.addEventListener('semesters:changed', header.refreshSemesterSwitcher)
+  window.addEventListener('semesters:changed', () => header.refreshSemesterSwitcher({ force: true }))
   return header
 }

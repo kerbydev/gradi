@@ -1,20 +1,21 @@
-import { supabase } from '../supabase.js'
 import { session } from '../state/session.js'
+import { apiRequest } from './http.js'
 import { getProfile } from './profileApi.js'
 
-function requireSupabase() {
-  if (!supabase) throw new Error('Supabase is not configured.')
+async function sendSemesterRequest(path, options = {}) {
+  const response = await apiRequest(path, { ...options, authenticated: true })
+  if (response?.success !== true || !('data' in response)) {
+    throw new Error('Invalid response from the Laravel semesters API.')
+  }
+  return response.data
 }
 
 export async function listSemesters() {
-  requireSupabase()
-  const { data, error } = await supabase
-    .from('semesters')
-    .select('*')
-    .order('start_date', { ascending: false })
-    .order('academic_year', { ascending: false })
-  if (error) throw error
-  return data ?? []
+  const semesters = await sendSemesterRequest('/api/semesters')
+  if (!Array.isArray(semesters)) {
+    throw new Error('The Laravel semesters API returned an invalid list.')
+  }
+  return semesters
 }
 
 export async function getSemesterContext() {
@@ -28,49 +29,45 @@ export async function getSemesterContext() {
 }
 
 export async function createSemester(values) {
-  requireSupabase()
-  const { data, error } = await supabase.rpc('create_semester', {
-    p_academic_year: values.academic_year,
-    p_term: values.term,
-    p_start_date: values.start_date,
-    p_end_date: values.end_date || null,
-    p_status: values.status || 'archived'
-  })
-  if (error) throw error
-  return Array.isArray(data) ? data[0] : data
+  const semester = await sendSemesterRequest('/api/semesters', { method: 'POST', body: values })
+  if ((values.status || 'archived') === 'active') {
+    session.activeSemester = semester
+    session.profile = { ...(session.profile ?? {}), active_semester_id: semester.id }
+  }
+  return semester
 }
 
 export async function updateSemester(id, values) {
-  requireSupabase()
-  const { data, error } = await supabase
-    .from('semesters')
-    .update(values)
-    .eq('id', id)
-    .select()
-    .single()
-  if (error) throw error
-  return data
+  const semester = await sendSemesterRequest(`/api/semesters/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: values
+  })
+  if (values.status === 'active') {
+    session.activeSemester = semester
+    session.profile = { ...(session.profile ?? {}), active_semester_id: semester.id }
+  } else if (values.status === 'archived' && session.profile?.active_semester_id === id) {
+    session.activeSemester = null
+    session.profile = { ...session.profile, active_semester_id: null }
+  }
+  return semester
 }
 
 export async function setActiveSemester(id) {
-  requireSupabase()
-  const { data, error } = await supabase.rpc('set_active_semester', { p_semester_id: id })
-  if (error) throw error
-  const semester = Array.isArray(data) ? data[0] : data
+  const semester = await sendSemesterRequest(`/api/semesters/${encodeURIComponent(id)}/active`, {
+    method: 'PUT'
+  })
   if (!semester) throw new Error('Could not set the active semester.')
   session.activeSemester = semester
+  session.profile = { ...(session.profile ?? {}), active_semester_id: semester.id }
   return semester
 }
 
 export async function archiveSemester(id) {
-  const semester = await updateSemester(id, { status: 'archived' })
-  if (session.activeSemester?.id === id) session.activeSemester = semester
-  return semester
+  return updateSemester(id, { status: 'archived' })
 }
 
 export async function deleteSemester(id) {
-  requireSupabase()
-  const { error } = await supabase.from('semesters').delete().eq('id', id)
-  if (error) throw error
+  await sendSemesterRequest(`/api/semesters/${encodeURIComponent(id)}`, { method: 'DELETE' })
   if (session.activeSemester?.id === id) session.activeSemester = null
+  if (session.profile?.active_semester_id === id) session.profile = { ...session.profile, active_semester_id: null }
 }

@@ -47,7 +47,7 @@ export function render(container) {
   )
   card.append(
     h('div', { className: 'auth-brand', text: 'Gradi' }),
-    h('p', { className: 'eyebrow', text: 'Academic Grade Tracker' }),
+    h('p', { className: 'eyebrow', text: 'Academic Companion' }),
     h('h1', { text: 'Create your account' }),
     h('p', { className: 'text-muted', text: 'Start keeping your grades and goals in one place.' }),
     form

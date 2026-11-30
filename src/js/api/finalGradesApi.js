@@ -1,12 +1,13 @@
-import { supabase } from '../supabase.js'
+import { apiRequest } from './http.js'
 
 export async function saveFinalGrade(subjectId, values) {
-  if (!supabase) throw new Error('Supabase is not configured.')
-  const { data, error } = await supabase
-    .from('final_grades')
-    .upsert({ subject_id: subjectId, ...values }, { onConflict: 'subject_id' })
-    .select()
-    .single()
-  if (error) throw error
-  return data
+  const response = await apiRequest(`/api/subjects/${encodeURIComponent(subjectId)}/final-grade`, {
+    method: 'PUT',
+    body: values,
+    authenticated: true
+  })
+  if (response?.success !== true || !response.data) {
+    throw new Error('Invalid response from the Laravel final grades API.')
+  }
+  return response.data
 }

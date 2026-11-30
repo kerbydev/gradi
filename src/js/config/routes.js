@@ -5,6 +5,7 @@ export const routes = {
   resetPassword: '#/reset-password',
   dashboard: '#/dashboard',
   semesters: '#/semesters',
+  importRecords: '#/import-records',
   subjects: '#/subjects',
   subjectDetail: '#/subjects/:id',
   assessments: '#/assessments',
@@ -14,6 +15,8 @@ export const routes = {
   gwaCalculator: '#/gwa-calculator',
   history: '#/history',
   analytics: '#/analytics',
+  honors: '#/honors',
+  scholarships: '#/scholarships',
   settings: '#/settings'
 }
 
@@ -24,6 +27,7 @@ export const routeTable = [
   { path: '/reset-password', name: 'reset-password', requiresAuth: false },
   { path: '/dashboard', name: 'dashboard', requiresAuth: true },
   { path: '/semesters', name: 'semesters', requiresAuth: true },
+  { path: '/import-records', name: 'import-records', requiresAuth: true },
   { path: '/subjects', name: 'subjects', requiresAuth: true },
   { path: '/subjects/:id', name: 'subject-detail', requiresAuth: true, paramRules: { id: 'uuid' } },
   { path: '/assessments', name: 'assessments', requiresAuth: true },
@@ -33,6 +37,8 @@ export const routeTable = [
   { path: '/gwa-calculator', name: 'gwa', requiresAuth: true },
   { path: '/history', name: 'history', requiresAuth: true },
   { path: '/analytics', name: 'analytics', requiresAuth: true },
+  { path: '/honors', name: 'honors', requiresAuth: true },
+  { path: '/scholarships', name: 'scholarships', requiresAuth: true },
   { path: '/settings', name: 'settings', requiresAuth: true },
   { path: '/demo', name: 'demo', requiresAuth: false }
 ]

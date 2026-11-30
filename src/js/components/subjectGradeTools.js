@@ -1,6 +1,6 @@
 import { h } from '../utils/dom.js'
 import { predictFinal, requiredScoreForTarget, computeSubjectGrade } from '../services/gradeCalculator.js'
-import { getSemesterContext } from '../api/semestersApi.js'
+import { getSemesterContextFromLaravel } from '../api/laravelSemestersApi.js'
 import { listSubjects } from '../api/subjectsApi.js'
 import { formatPercent } from '../utils/format.js'
 import { validatePercentage } from '../utils/validate.js'
@@ -223,7 +223,7 @@ export function createStandaloneGradeTool(container, type) {
     const requestId = ++loadId
     content.replaceChildren(h('div', { className: 'skeleton', ariaLabel: 'Loading subjects' }))
     try {
-      const { selected } = await getSemesterContext()
+      const { selected } = await getSemesterContextFromLaravel()
       if (disposed || requestId !== loadId) return
       selectedSemesterId = selected?.id ?? null
       subjects = selectedSemesterId ? await listSubjects(selectedSemesterId) : []

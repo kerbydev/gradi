@@ -1,10 +1,9 @@
 import { loadAcademicRecords } from '../api/academicRecordsApi.js'
-import { metricCard } from '../components/statCard.js'
 import { computeCumulativeGwa, computeGwa } from '../services/gwaCalculator.js'
 import { sumSubjectUnits } from '../utils/academic.js'
 import { dataErrorMessage } from '../utils/apiError.js'
 import { h } from '../utils/dom.js'
-import { formatFinalGrade, formatGwa, formatUnits } from '../utils/format.js'
+import { formatDate, formatFinalGrade, formatGwa, formatUnits } from '../utils/format.js'
 
 function subjectList(subjects) {
   if (!subjects.length) {
@@ -34,23 +33,77 @@ function subjectList(subjects) {
 function semesterCard(record, decimals) {
   const { semester, subjects } = record
   const result = computeGwa(subjects)
+  const startDate = semester.start_date ? formatDate(semester.start_date) : ''
+  const endDate = semester.end_date ? formatDate(semester.end_date) : ''
+  const dates = startDate && endDate
+    ? `${startDate} – ${endDate}`
+    : startDate || endDate
   const card = h('article', { className: 'card history-semester' })
   card.append(
     h('div', { className: 'history-semester__heading' }, [
       h('div', {}, [
         h('h3', { text: semester.term }),
-        h('p', { className: 'text-muted', text: `${semester.start_date || ''}${semester.end_date ? ` – ${semester.end_date}` : ''}`.trim() })
+        dates ? h('p', { className: 'text-muted', text: dates }) : null
       ]),
-      h('span', { className: 'badge', text: semester.status === 'active' ? 'Active' : 'Archived' })
+      h('span', {
+        className: `badge${semester.status === 'active' ? ' badge--success' : ''}`,
+        text: semester.status === 'active' ? 'Active' : 'Archived'
+      })
     ]),
     h('div', { className: 'history-semester__stats' }, [
-      h('span', {}, [h('strong', { text: 'Semester GWA' }), h('span', { text: formatGwa(result.gwa, decimals) })]),
-      h('span', {}, [h('strong', { text: 'Total units' }), h('span', { text: formatUnits(sumSubjectUnits(subjects)) })]),
-      h('span', {}, [h('strong', { text: 'Counted units' }), h('span', { text: formatUnits(result.totalUnitsCounted) })])
+      historyMetric('Semester GWA', formatGwa(result.gwa, decimals)),
+      historyMetric('Subjects', String(subjects.length)),
+      historyMetric('Total units', formatUnits(sumSubjectUnits(subjects))),
+      historyMetric('Counted units', formatUnits(result.totalUnitsCounted))
     ]),
-    subjectList(subjects)
+    h('details', { className: 'history-semester__details' }, [
+      h('summary', { text: `View subjects (${subjects.length})` }),
+      subjectList(subjects)
+    ])
   )
   return card
+}
+
+function historyMetric(label, value) {
+  return h('span', {}, [
+    h('strong', { text: label }),
+    h('span', { text: value })
+  ])
+}
+
+function excludedReason(subject) {
+  if (subject.status) return `Status: ${subject.status}`
+  if (subject.reason === 'excluded_by_setting') return 'Excluded by setting'
+  if (subject.reason === 'invalid_units') return 'Invalid units'
+  return 'No eligible numeric final grade'
+}
+
+function academicSummary(cumulative, records, decimals) {
+  const excluded = cumulative.uncounted.length
+    ? h('ul', { className: 'history-summary__excluded-list' }, cumulative.uncounted.map(subject =>
+      h('li', {}, [
+        h('strong', { text: subject.name }),
+        h('span', { text: `${formatUnits(subject.units)} · ${excludedReason(subject)}` })
+      ])
+    ))
+    : h('p', { className: 'text-muted', text: 'No subjects are excluded from GWA.' })
+
+  return h('section', { className: 'history-summary', ariaLabel: 'Cumulative academic summary' }, [
+    h('div', { className: 'history-summary__primary' }, [
+      h('span', { className: 'history-summary__label', text: 'Cumulative GWA' }),
+      h('strong', { className: 'history-summary__value', text: formatGwa(cumulative.gwa, decimals) }),
+      h('span', { className: 'history-summary__note', text: 'Calculated across all semesters' })
+    ]),
+    h('div', { className: 'history-summary__support' }, [
+      historyMetric('Semesters', String(records.semesters.length)),
+      historyMetric('Counted units', formatUnits(cumulative.totalUnitsCounted)),
+      historyMetric('Total units', formatUnits(sumSubjectUnits(records.subjects))),
+      h('details', { className: 'history-summary__excluded' }, [
+        h('summary', { text: `Not counted · ${formatUnits(cumulative.totalUnitsUncounted)}` }),
+        excluded
+      ])
+    ])
+  ])
 }
 
 function comparisonCard(record, decimals) {
@@ -76,9 +129,9 @@ function comparisonCard(record, decimals) {
 export async function render(container) {
   const heading = h('div', { className: 'page-heading' }, [
     h('div', {}, [
-      h('p', { className: 'eyebrow', text: 'Academic performance' }),
-      h('h1', { text: 'History' }),
-      h('p', { className: 'text-muted', text: 'Review semester grades and compare terms. Cumulative GWA is calculated from subject rows, not semester averages.' })
+      h('p', { className: 'eyebrow', text: 'Your academic journey' }),
+      h('h1', { text: 'Academic History' }),
+      h('p', { className: 'text-muted', text: 'Track your grades and academic progress across semesters.' })
     ])
   ])
   container.replaceChildren(heading, h('div', { className: 'skeleton', ariaLabel: 'Loading semester history' }))
@@ -98,64 +151,118 @@ export async function render(container) {
     ? Number(records.profile.gwa_decimals)
     : 2
   const cumulative = computeCumulativeGwa(records.subjects)
-  const summary = h('div', { className: 'stats-grid history-summary' }, [
-    metricCard('Cumulative GWA', formatGwa(cumulative.gwa, decimals)),
-    metricCard('Units counted', formatUnits(cumulative.totalUnitsCounted)),
-    metricCard('Units not counted', formatUnits(cumulative.totalUnitsUncounted), `${cumulative.uncounted.length} subject(s)`),
-    metricCard('Total units', formatUnits(sumSubjectUnits(records.subjects)))
-  ])
-
-  const comparison = h('section', { className: 'history-comparison' })
-  const comparisonHeading = h('div', { className: 'section-heading' }, [
-    h('div', {}, [
-      h('h2', { text: 'Compare semesters' }),
-      h('p', { className: 'text-muted', text: 'Compare each term side by side, including subject-level grades and units.' })
+  const historyList = h('section', { className: 'history-timeline' }, [
+    h('div', { className: 'history-timeline__heading' }, [
+      h('h2', { text: 'Semester history' })
     ])
   ])
-  const selectors = h('div', { className: 'history-comparison__selectors' })
-  const leftSelect = h('select', { ariaLabel: 'First semester to compare' })
-  const rightSelect = h('select', { ariaLabel: 'Second semester to compare' })
-  for (const semester of records.semesters) {
-    const label = `${semester.academic_year} · ${semester.term}`
-    leftSelect.appendChild(h('option', { value: semester.id, text: label }))
-    rightSelect.appendChild(h('option', { value: semester.id, text: label }))
+  let comparison = null
+  let comparisonButton
+  let comparisonHint
+  if (records.semesters.length >= 2) {
+    comparison = h('section', {
+      id: 'history-comparison',
+      className: 'history-comparison',
+      ariaLabel: 'Semester comparison',
+      hidden: true
+    })
+    const selectors = h('div', { className: 'history-comparison__selectors' })
+    const leftSelect = h('select', { ariaLabel: 'First semester to compare' })
+    const rightSelect = h('select', { ariaLabel: 'Second semester to compare' })
+    for (const semester of records.semesters) {
+      const label = `${semester.academic_year} · ${semester.term}`
+      leftSelect.appendChild(h('option', { value: semester.id, text: label }))
+      rightSelect.appendChild(h('option', { value: semester.id, text: label }))
+    }
+    leftSelect.value = records.semesters[0].id
+    rightSelect.value = records.semesters[1].id
+    const comparisonCards = h('div', { className: 'history-comparison__cards' })
+    comparison.append(
+      h('p', { className: 'text-muted', text: 'Compare semester GWA, units, and subject grades.' }),
+      selectors,
+      comparisonCards
+    )
+    selectors.append(
+      h('label', {}, [h('span', { text: 'First semester' }), leftSelect]),
+      h('label', {}, [h('span', { text: 'Second semester' }), rightSelect])
+    )
+
+    function updateComparisonOptions() {
+      for (const option of leftSelect.options) {
+        option.disabled = option.value === rightSelect.value && option.value !== leftSelect.value
+      }
+      for (const option of rightSelect.options) {
+        option.disabled = option.value === leftSelect.value && option.value !== rightSelect.value
+      }
+    }
+
+    function drawComparison() {
+      const left = records.semesterRecords.find(record => record.semester.id === leftSelect.value)
+      const right = records.semesterRecords.find(record => record.semester.id === rightSelect.value)
+      comparisonCards.replaceChildren(comparisonCard(left, decimals), comparisonCard(right, decimals))
+    }
+
+    let previousLeft = leftSelect.value
+    let previousRight = rightSelect.value
+    leftSelect.addEventListener('change', () => {
+      if (leftSelect.value === rightSelect.value) leftSelect.value = previousLeft
+      previousLeft = leftSelect.value
+      updateComparisonOptions()
+      drawComparison()
+    })
+    rightSelect.addEventListener('change', () => {
+      if (rightSelect.value === leftSelect.value) rightSelect.value = previousRight
+      previousRight = rightSelect.value
+      updateComparisonOptions()
+      drawComparison()
+    })
+    updateComparisonOptions()
+    drawComparison()
+
+    comparisonButton = h('button', {
+      className: 'button button--secondary',
+      type: 'button',
+      ariaExpanded: 'false',
+      ariaControls: 'history-comparison',
+      text: 'Compare semesters'
+    })
+    comparisonButton.addEventListener('click', () => {
+      const expanded = comparison.hidden
+      comparison.hidden = !expanded
+      comparisonButton.setAttribute('aria-expanded', String(expanded))
+      comparisonButton.textContent = expanded ? 'Hide comparison' : 'Compare semesters'
+    })
+  } else {
+    comparisonButton = h('button', {
+      className: 'button button--secondary',
+      type: 'button',
+      disabled: true,
+      text: 'Compare semesters'
+    })
+    comparisonHint = h('span', {
+      className: 'history-compare-hint',
+      text: records.semesters.length === 1
+        ? 'Add another semester to compare.'
+        : 'Add at least two semesters to compare.'
+    })
   }
-  leftSelect.value = records.semesters[0]?.id ?? ''
-  rightSelect.value = records.semesters[1]?.id ?? ''
-  if (records.semesters.length < 2) {
-    rightSelect.replaceChildren(h('option', { value: '', text: 'Choose another semester' }))
-  }
-  selectors.append(
-    h('label', {}, [h('span', { text: 'First semester' }), leftSelect]),
-    h('label', {}, [h('span', { text: 'Second semester' }), rightSelect])
+
+  const timelineHeading = historyList.querySelector('.history-timeline__heading')
+  timelineHeading.append(
+    h('div', { className: 'history-timeline__actions' }, [
+      comparisonButton,
+      comparisonHint
+    ])
   )
-  const comparisonCards = h('div', { className: 'history-comparison__cards' })
-  comparison.append(comparisonHeading, selectors, comparisonCards)
+  if (comparison) historyList.appendChild(comparison)
 
-  function drawComparison() {
-    const left = records.semesterRecords.find(record => record.semester.id === leftSelect.value)
-    const right = records.semesterRecords.find(record => record.semester.id === rightSelect.value)
-    comparisonCards.replaceChildren(comparisonCard(left, decimals), comparisonCard(right, decimals))
-  }
-  leftSelect.addEventListener('change', () => {
-    if (leftSelect.value && leftSelect.value === rightSelect.value && records.semesters.length > 1) {
-      rightSelect.value = records.semesters.find(item => item.id !== leftSelect.value)?.id ?? ''
-    }
-    drawComparison()
-  })
-  rightSelect.addEventListener('change', () => {
-    if (rightSelect.value && leftSelect.value === rightSelect.value && records.semesters.length > 1) {
-      leftSelect.value = records.semesters.find(item => item.id !== rightSelect.value)?.id ?? ''
-    }
-    drawComparison()
-  })
-  drawComparison()
-
-  const historyList = h('div', { className: 'history-years' })
   if (!records.semesterRecords.length) {
-    historyList.appendChild(h('div', { className: 'empty-state' }, [
-      h('strong', { text: 'No semester history yet' }),
-      h('p', { text: 'Create a semester and add subjects to see your academic history.' })
+    historyList.appendChild(h('div', { className: 'history-empty' }, [
+      h('div', {}, [
+        h('strong', { text: 'No academic records yet' }),
+        h('p', { className: 'text-muted', text: 'Your semester grades will appear here once you start adding subjects and final grades.' })
+      ]),
+      h('a', { className: 'button button--primary', href: '#/semesters', text: 'Add semester' })
     ]))
   } else {
     const byYear = new Map()
@@ -164,13 +271,18 @@ export async function render(container) {
       if (!byYear.has(year)) byYear.set(year, [])
       byYear.get(year).push(record)
     }
+    const years = h('div', { className: 'history-years' })
     for (const [year, yearRecords] of byYear) {
-      historyList.appendChild(h('section', { className: 'history-year' }, [
-        h('h2', { text: year }),
+      years.appendChild(h('section', { className: 'history-year' }, [
+        h('h3', { className: 'history-year__heading', text: year }),
         h('div', { className: 'history-semesters' }, yearRecords.map(record => semesterCard(record, decimals)))
       ]))
     }
+    historyList.appendChild(years)
   }
 
-  container.replaceChildren(heading, summary, comparison, historyList)
+  const content = []
+  if (records.semesters.length) content.push(academicSummary(cumulative, records, decimals))
+  content.push(historyList)
+  container.replaceChildren(heading, h('div', { className: 'history-page' }, content))
 }

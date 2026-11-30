@@ -1,6 +1,7 @@
 import { loadAcademicRecords } from '../api/academicRecordsApi.js'
 import { saveFinalGrade } from '../api/finalGradesApi.js'
 import { updateSubject } from '../api/subjectsApi.js'
+import { forecastCumulativeGwa } from '../api/gwaForecastApi.js'
 import { openModal } from '../components/modal.js'
 import { toast } from '../components/notifications.js'
 import { metricCard } from '../components/statCard.js'
@@ -116,6 +117,111 @@ function makeWhatIfSubject(subject, choice) {
   }
 }
 
+function createFutureGwaScenario(decimals) {
+  const rows = []
+  const scenarios = []
+  const list = h('div', { className: 'future-gwa-rows' })
+  const result = h('div', { className: 'future-gwa-result', role: 'status', ariaLive: 'polite' })
+  const add = h('button', { className: 'button button--secondary', type: 'button', text: 'Add future subject' })
+  const calculate = h('button', { className: 'button button--primary', type: 'submit', text: 'Calculate projected GWA' })
+  const clearScenarios = h('button', { className: 'button button--ghost', type: 'button', text: 'Clear comparisons' })
+  const scenarioName = h('input', { type: 'text', maxlength: '60', placeholder: 'Optional scenario name', ariaLabel: 'Scenario name' })
+  const error = h('p', { className: 'field-error', ariaLive: 'polite' })
+  const form = h('form', { className: 'future-gwa-form' }, [
+    h('p', { className: 'text-muted', text: 'Enter possible units and final grades for future subjects. This scenario is calculated by Laravel and is never saved.' }),
+    h('label', { className: 'future-gwa-scenario-name' }, [h('span', { text: 'Scenario name' }), scenarioName]),
+    list,
+    h('div', { className: 'button-row' }, [add, calculate, clearScenarios]),
+    error,
+    result
+  ])
+
+  function addRow() {
+    const units = h('input', { type: 'number', min: '0.01', max: '12', step: '0.01', value: '3', required: true, ariaLabel: 'Future subject units' })
+    const grade = h('select', { required: true, ariaLabel: 'Future subject grade or status' }, [
+      h('option', { value: '', text: 'Choose grade or status' }),
+      ...VALID_GRADES.map(value => h('option', { value: `grade:${value}`, text: formatGrade(value, decimals) })),
+      ...gradeStatuses.map(value => h('option', { value: `status:${value}`, text: value }))
+    ])
+    const remove = h('button', { className: 'button button--ghost', type: 'button', text: 'Remove', ariaLabel: 'Remove future subject' })
+    const row = h('div', { className: 'future-gwa-row' }, [
+      h('label', {}, [h('span', { text: 'Units' }), units]),
+      h('label', {}, [h('span', { text: 'Expected grade' }), grade]),
+      remove
+    ])
+    const entry = { element: row, units, grade }
+    remove.addEventListener('click', () => {
+      rows.splice(rows.indexOf(entry), 1)
+      row.remove()
+      add.disabled = rows.length >= 20
+    })
+    rows.push(entry)
+    list.appendChild(row)
+    add.disabled = rows.length >= 20
+  }
+
+  add.addEventListener('click', addRow)
+  clearScenarios.addEventListener('click', () => {
+    scenarios.length = 0
+    result.replaceChildren()
+  })
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    error.textContent = ''
+    const futureSubjects = []
+    for (const row of rows) {
+      const units = Number(row.units.value)
+      const [kind, value] = row.grade.value.split(':')
+      if (!Number.isFinite(units) || units <= 0 || units > 12 || !value) {
+        error.textContent = 'Each future subject needs units and a supported grade or status.'
+        return
+      }
+      futureSubjects.push({
+        units,
+        grade_value: kind === 'grade' ? Number(value) : null,
+        status: kind === 'status' ? value : null
+      })
+    }
+
+    calculate.disabled = true
+    try {
+      const forecast = await forecastCumulativeGwa(futureSubjects)
+      const delta = forecast.difference
+      const deltaText = delta === null
+        ? 'Record eligible numeric grades to compare with a current GWA.'
+        : Math.abs(delta) < 0.005
+          ? 'The projected cumulative GWA is unchanged.'
+          : `${formatGwa(Math.abs(delta), decimals)} ${delta < 0 ? 'lower' : 'higher'} than the current cumulative GWA.`
+      scenarios.push({
+        name: scenarioName.value.trim() || `Scenario ${scenarios.length + 1}`,
+        forecast,
+        deltaText
+      })
+      if (scenarios.length > 6) scenarios.shift()
+      result.replaceChildren(...scenarios.map(scenario => h('article', { className: 'future-gwa-comparison' }, [
+        h('h3', { text: scenario.name }),
+        h('div', { className: 'stats-grid' }, [
+          metricCard('Current cumulative GWA', formatGwa(scenario.forecast.current.gwa, decimals)),
+          metricCard('Projected cumulative GWA', formatGwa(scenario.forecast.projected.gwa, decimals)),
+          metricCard('Future units counted', formatUnits(scenario.forecast.future_units_counted), `of ${formatUnits(scenario.forecast.future_units)} entered`)
+        ]),
+        h('p', { className: 'text-muted', text: scenario.deltaText }),
+        h('p', { className: 'text-subtle', text: scenario.forecast.explanation })
+      ])))
+    } catch (forecastError) {
+      error.textContent = dataErrorMessage(forecastError, 'Could not calculate this GWA scenario.')
+    } finally {
+      calculate.disabled = false
+    }
+  })
+
+  addRow()
+  return h('section', { className: 'card future-gwa-card' }, [
+    h('h2', { text: 'Future semester simulator' }),
+    form
+  ])
+}
+
 export async function render(container) {
   const heading = h('div', { className: 'page-heading' }, [
     h('div', {}, [
@@ -167,6 +273,9 @@ export async function render(container) {
   const rowsArea = h('div', { className: 'gwa-subjects' })
   const excludedArea = h('div', { className: 'gwa-excluded' })
   const whatIfExcludedArea = h('div', { className: 'gwa-excluded' })
+  const futureGwaScenario = createFutureGwaScenario(Number.isInteger(Number(records.profile?.gwa_decimals))
+    ? Number(records.profile.gwa_decimals)
+    : 2)
   pageContent.append(
     semesterPicker,
     includeNote,
@@ -175,7 +284,8 @@ export async function render(container) {
     whatIfStats,
     rowsArea,
     excludedArea,
-    whatIfExcludedArea
+    whatIfExcludedArea,
+    futureGwaScenario
   )
   container.replaceChildren(heading, pageContent)
 
@@ -185,7 +295,7 @@ export async function render(container) {
     const semester = records.semesterRecords.find(item => item.semester.id === selectedSemester.value)
     const semesterSubjects = semester?.subjects ?? []
     const semesterGwa = computeGwa(semesterSubjects)
-    const cumulativeGwa = computeCumulativeGwa(records.subjects)
+    const cumulativeGwa = records.standing ?? computeCumulativeGwa(records.subjects)
     stats.replaceChildren(
       metricCard('Semester GWA', formatGwa(semesterGwa.gwa, decimals)),
       metricCard('Units counted', formatUnits(semesterGwa.totalUnitsCounted)),

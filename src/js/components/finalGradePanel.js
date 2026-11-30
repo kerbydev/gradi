@@ -314,9 +314,9 @@ function renderGradeEntry(subject, result, profile, rules, finalGrade, onSaved) 
 
     submit.disabled = true
     try {
-      await saveFinalGrade(subject.id, values)
+      const savedGrade = await saveFinalGrade(subject.id, values)
       toast('Final grade saved.')
-      savedValue.textContent = finalGradeValueText(values)
+      savedValue.textContent = finalGradeValueText(savedGrade)
       await onSaved()
     } catch (saveError) {
       error.textContent = dataErrorMessage(saveError, 'Could not save the final grade.')

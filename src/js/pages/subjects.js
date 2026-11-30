@@ -1,6 +1,6 @@
 import { h } from '../utils/dom.js'
 import { listSubjects, createSubject, updateSubject, deleteSubject } from '../api/subjectsApi.js'
-import { getSemesterContext } from '../api/semestersApi.js'
+import { getSemesterContextFromLaravel } from '../api/laravelSemestersApi.js'
 import { toast } from '../components/notifications.js'
 import { openModal, confirmDialog } from '../components/modal.js'
 import { validateRequired, validateUnits } from '../utils/validate.js'
@@ -160,7 +160,7 @@ export async function render(container) {
     const requestId = ++loadId
     list.replaceChildren(h('div', { className: 'skeleton', ariaLabel: 'Loading subjects' }))
     try {
-      const { selected } = await getSemesterContext()
+      const { selected } = await getSemesterContextFromLaravel()
       if (disposed || requestId !== loadId) return
       if (!selected) {
         total.textContent = 'Total units: 0'
@@ -199,7 +199,7 @@ export async function render(container) {
   window.addEventListener('semester:changed', onSemesterChanged)
   add.addEventListener('click', async () => {
     try {
-      const { selected } = await getSemesterContext()
+      const { selected } = await getSemesterContextFromLaravel()
       if (!selected) {
         toast('Add a semester before adding subjects.', 'error')
         return
