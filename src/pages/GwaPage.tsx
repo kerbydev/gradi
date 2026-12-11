@@ -156,7 +156,7 @@ export function GwaPage() {
           {semesters.map((s) => (
             <option key={s.id} value={s.id}>
               {s.academic_year} · {TERM_SHORT_LABELS[s.term]} (
-              {s.status === 'active' ? 'Active' : 'Archived'})
+              {s.status === 'active' ? 'Current' : 'Past'})
             </option>
           ))}
         </select>
@@ -173,7 +173,7 @@ export function GwaPage() {
           }`}
         >
           <Sparkles className="h-4 w-4" />
-          <span>What-if grades</span>
+          <span>Try possible grades</span>
         </button>
       </div>
 
@@ -188,7 +188,7 @@ export function GwaPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-1 rounded-full bg-[#1E1E24] text-xs font-medium text-white tabular-nums">
-                All-time {formatGwa(savedCumulativeGwa.gwa, decimals)}
+                Cumulative {formatGwa(savedCumulativeGwa.gwa, decimals)}
               </span>
               <span className="text-xs text-[#A1A1AA] tabular-nums">
                 {formatUnits(savedCumulativeGwa.countedUnits)} total
@@ -206,11 +206,11 @@ export function GwaPage() {
         <div className="gradi-card p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#A1A1AA]">
-              Counted units
+              Units included in GWA
             </span>
             <span className="text-xs text-[#71717A] tabular-nums">
               {savedSemesterGwa.countedSubjectCount} of{' '}
-              {savedSemesterGwa.items.length} classes
+              {savedSemesterGwa.items.length} subjects
             </span>
           </div>
           <div className="flex items-baseline gap-3 tabular-nums">
@@ -237,7 +237,7 @@ export function GwaPage() {
           <div className="flex items-center gap-4 flex-wrap">
             <div>
               <span className="text-[11px] font-medium text-[#5CD8B4] block">
-                What-if semester
+                Semester GWA preview
               </span>
               <span className="text-2xl font-bold text-white tabular-nums">
                 {formatGwa(whatIfSemesterGwa.gwa, decimals)}
@@ -246,7 +246,7 @@ export function GwaPage() {
             <div className="h-8 w-px bg-[#5CD8B4]/25" />
             <div>
               <span className="text-[11px] text-[#A1A1AA] block">
-                What-if cumulative
+                Cumulative GWA preview
               </span>
               <span className="text-2xl font-bold text-[#5CD8B4] tabular-nums">
                 {formatGwa(whatIfCumulativeGwa.gwa, decimals)}
@@ -269,7 +269,7 @@ export function GwaPage() {
         <EmptyState
           icon={<Calculator className="h-6 w-6" />}
           title="No subjects in this semester"
-          description="Add subjects to see how each class contributes to your GWA."
+          description="Add subjects to see how each one contributes to your GWA."
           actionLabel="Go to Subjects"
           onAction={() => navigate('#/subjects')}
         />
@@ -322,7 +322,7 @@ export function GwaPage() {
                       onChange={() => handleToggleIncludeInGwa(subject)}
                       className="h-3.5 w-3.5 rounded accent-[#5CD8B4]"
                     />
-                    <span>In GWA</span>
+                    <span>Include in GWA</span>
                   </label>
 
                   <div className="min-w-[64px] px-3 py-1.5 rounded-xl bg-[#1E1E24] text-center text-sm font-bold text-white tabular-nums">
@@ -357,7 +357,7 @@ export function GwaPage() {
                       }
                       className="min-h-[38px] rounded-full bg-[#1E1E24] border border-[#5CD8B4]/40 px-3 text-xs font-semibold text-[#5CD8B4] tabular-nums focus:outline-none focus:border-[#5CD8B4]"
                     >
-                      <option value="">Saved</option>
+                      <option value="">Use saved grade</option>
                       {VALID_NUMERIC_GRADES.map((g) => (
                         <option key={g} value={g.toFixed(2)}>
                           Try {g.toFixed(2)}

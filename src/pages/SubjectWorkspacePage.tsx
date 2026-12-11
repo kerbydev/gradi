@@ -287,7 +287,7 @@ export function SubjectWorkspaceContent({
               <span className="text-xs px-2.5 py-1 rounded-full bg-[#1E1E24] border border-[#26262C] text-[#A1A1AA]">
                 {subject.tracking_mode === 'assessments'
                   ? subject.weighting_mode === 'category'
-                    ? 'Category weights'
+                    ? 'Grade group weights'
                     : 'Individual weights'
                   : 'Manual final grade'}
               </span>
@@ -336,7 +336,7 @@ export function SubjectWorkspaceContent({
                 className="min-h-[42px] px-4 rounded-full bg-gradient-to-r from-[#6AE2BF] to-[#44C29E] hover:from-[#7CEBD0] hover:to-[#56CFA9] text-[#060709] text-sm font-semibold inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(92,216,180,0.22)] active:scale-[0.98] transition-all duration-150"
               >
                 <Plus className="h-4 w-4" />
-                <span>Add score</span>
+                <span>Add assessment</span>
               </button>
             )}
           </div>
@@ -357,7 +357,7 @@ export function SubjectWorkspaceContent({
           },
           {
             id: 'predictor' as WorkspaceTab,
-            label: 'What I Need',
+            label: 'Grade goal',
             icon: <Target className="h-4 w-4" />,
           },
           {
@@ -478,6 +478,7 @@ export function SubjectWorkspaceContent({
         onClose={() => setAssModalOpen(false)}
         subject={subject}
         categories={categories}
+        assessments={assessments}
         editing={editingAssessment}
         defaultCategoryId={defaultCatForAss}
       />
@@ -486,13 +487,13 @@ export function SubjectWorkspaceContent({
         open={Boolean(deletingCategory)}
         onClose={() => setDeletingCategory(null)}
         onConfirm={handleDeleteCategory}
-        title="Delete category?"
+        title="Delete grade group?"
         description={
           deletingCategory
             ? `Deleting "${deletingCategory.name}" will also remove all assessments inside it.`
             : ''
         }
-        confirmLabel="Delete category"
+        confirmLabel="Delete grade group"
       />
 
       <ConfirmDialog

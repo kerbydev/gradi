@@ -67,7 +67,7 @@ export function HistoryAnalyticsPage({
             }`}
           >
             <History className="h-4 w-4" />
-            <span>History</span>
+            <span>Past semesters</span>
           </button>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function HistoryAnalyticsPage({
             }`}
           >
             <BarChart3 className="h-4 w-4" />
-            <span>Analytics</span>
+            <span>Grade trends</span>
           </button>
         </div>
       </div>

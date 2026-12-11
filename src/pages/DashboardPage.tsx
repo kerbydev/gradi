@@ -1,19 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   BookOpen,
-  Calculator,
   CalendarPlus,
   CheckCircle2,
-  Clock,
   GraduationCap,
   Plus,
   Sparkles,
 } from 'lucide-react';
 import { SemesterModal } from '@/components/modals/SemesterModal';
 import { SubjectModal } from '@/components/modals/SubjectModal';
-import { SubjectPerformanceBarChart } from '@/components/ui/Charts';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -157,53 +153,26 @@ export function DashboardPage() {
   if (snapshot.semesters.length === 0) {
     return (
       <>
-        <div className="py-6">
-          <EmptyState
-            icon={<GraduationCap className="h-6 w-6" />}
-            title="Create your first semester"
-            description="Welcome to Gradi! Set up your current school term to add subjects, log quiz and exam scores, and see your live GWA."
-            actionLabel="Create semester"
-            onAction={() => setSemesterModalOpen(true)}
-            secondaryContent={
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-left pt-2">
-                {[
-                  {
-                    label: 'Manage semesters',
-                    href: '#/semesters',
-                    icon: <CalendarPlus className="h-4 w-4 text-[#5CD8B4]" />,
-                  },
-                  {
-                    label: 'Manage subjects',
-                    href: '#/subjects',
-                    icon: <BookOpen className="h-4 w-4 text-[#5CD8B4]" />,
-                  },
-                  {
-                    label: 'Tasks & Deadlines',
-                    href: '#/assessments',
-                    icon: <Clock className="h-4 w-4 text-[#5CD8B4]" />,
-                  },
-                  {
-                    label: 'Calculate GWA',
-                    href: '#/gwa',
-                    icon: <Calculator className="h-4 w-4 text-[#5CD8B4]" />,
-                  },
-                ].map((shortcut) => (
-                  <a
-                    key={shortcut.href}
-                    href={shortcut.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate(shortcut.href);
-                    }}
-                    className="min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#1E1E24] hover:bg-[#27272F] border border-[#26262C] flex items-center gap-2.5 text-xs sm:text-sm font-medium text-white transition-colors duration-150"
-                  >
-                    {shortcut.icon}
-                    <span>{shortcut.label}</span>
-                  </a>
-                ))}
-              </div>
-            }
-          />
+        <div className="mx-auto max-w-4xl space-y-5 py-4 sm:py-10">
+          <section className="gradi-dashboard-hero relative overflow-hidden rounded-[24px] p-6 sm:p-10">
+            <div className="relative z-10 max-w-2xl">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7CEBD0]/25 bg-[#5CD8B4]/10 text-[#7CEBD0]"><GraduationCap className="h-6 w-6" /></div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7CEBD0]">Let’s set up your study space</p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">Make this semester yours.</h2>
+              <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-[#53645B]">Create your current semester first. Then add your subjects and start tracking scores, deadlines, and your GWA.</p>
+              <button type="button" onClick={() => setSemesterModalOpen(true)} className="mt-6 min-h-[48px] rounded-xl bg-[#5CD8B4] px-5 text-sm font-semibold text-[#07080A] hover:bg-[#78E6C6] inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(84,223,181,0.18)]">
+                <CalendarPlus className="h-4 w-4" /> Create my semester
+              </button>
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#54DFB5]/10 blur-3xl" />
+          </section>
+          <ol aria-label="Getting started" className="grid grid-cols-1 divide-y divide-[#26262C] overflow-hidden rounded-2xl border border-[#26262C] bg-white/80 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {[
+              ['01', 'Create a semester'],
+              ['02', 'Add your subjects'],
+              ['03', 'Track grades and deadlines'],
+            ].map(([number, label]) => <li key={number} className="flex items-center gap-3 px-4 py-4 sm:px-5"><span className="text-xs font-bold tracking-wide text-[#5CD8B4]">{number}</span><span className="text-sm font-medium text-[#53645B]">{label}</span></li>)}
+          </ol>
         </div>
         <SemesterModal
           open={semesterModalOpen}
@@ -225,295 +194,168 @@ export function DashboardPage() {
     snapshot.profile.full_name.split(' ').filter(Boolean)[0] || 'there';
 
   return (
-    <div className="space-y-8">
-      {/* Minimal Greeting + Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl sm:text-2xl font-semibold text-white">
-          Hi, {firstName}
-        </h2>
-
+    <div className="space-y-8 sm:space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-[#5CD8B4]">Your study nook <span aria-hidden="true">✦</span></p>
+          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Hey {firstName}, ready when you are.
+          </h2>
+          <p className="mt-1.5 text-sm text-[#A1A1AA]">
+            A clear look at your grades and what’s coming up.
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => setSubjectModalOpen(true)}
-          className="min-h-[42px] px-4.5 rounded-full bg-gradient-to-r from-[#6AE2BF] to-[#44C29E] hover:from-[#7CEBD0] hover:to-[#56CFA9] text-[#060709] text-sm font-semibold inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(92,216,180,0.22)] active:scale-[0.98] transition-all duration-150"
+          className="min-h-[46px] px-5 rounded-xl bg-[#5CD8B4] hover:bg-[#78E6C6] text-[#07080A] text-sm font-semibold inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(84,223,181,0.18)] transition-colors"
         >
-          <Plus className="h-4 w-4" />
-          <span>Add subject</span>
+          <Plus className="h-4 w-4" /> Add subject
         </button>
       </div>
 
-      {/* 2 Spacious Hero Cards */}
-      <section
-        aria-label="Semester overview"
-        className="grid grid-cols-1 md:grid-cols-2 gap-5"
-      >
-        <div className="gradi-hero-glow rounded-2xl p-6 flex flex-col justify-between gap-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#5CD8B4]">
-              Semester GWA
-            </span>
-            {selectedSemester && (
-              <span className="text-xs text-[#A1A1AA] tabular-nums">
-                {selectedSemester.academic_year} ·{' '}
-                {TERM_SHORT_LABELS[selectedSemester.term]}
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="text-5xl font-bold tracking-tight text-white tabular-nums leading-none">
-              {formatGwa(semesterGwa.gwa, decimals)}
-            </div>
-
+      <section aria-label="A little encouragement" className="gradi-dashboard-hero relative overflow-hidden rounded-[24px] px-5 py-4 sm:px-6">
+        <div className="relative z-10 flex flex-wrap items-center gap-3 sm:gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#DDF7EB] text-[#168264]"><Sparkles className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.06] text-xs font-medium text-white tabular-nums">
-                <Sparkles className="h-3.5 w-3.5 text-[#5CD8B4]" />
-                <span>All-time {formatGwa(cumulativeGwa.gwa, decimals)}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.06] text-xs font-medium text-[#A1A1AA] tabular-nums">
-                {formatUnits(totalUnits)}
-              </span>
+              <p className="text-sm font-semibold text-[#20332A]">One step at a time. You’ve got this.</p>
+              {selectedSemester && <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#53645B]">{selectedSemester.academic_year} · {TERM_SHORT_LABELS[selectedSemester.term]}</span>}
             </div>
+            <p className="mt-1 text-xs text-[#53645B]">You’ve checked off {assessmentStats.completed} of {assessmentStats.total} tracked items this semester.</p>
+          </div>
+          <div className="hidden w-28 sm:block">
+            <div className="h-2 overflow-hidden rounded-full bg-[#DCE9DE]"><div className="h-full rounded-full bg-[#54CFA9] transition-[width]" style={{ width: `${completionRatio}%` }} /></div>
+            <p className="mt-1 text-right text-[10px] text-[#718078]">{completionRatio}% done</p>
           </div>
         </div>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-44 w-44 rounded-full bg-[#FFBE70]/20 blur-2xl" />
+      </section>
 
-        <div className="gradi-card p-6 flex items-center justify-between gap-5">
-          <div className="space-y-4">
+      <section aria-label="Previous semester summary" className="hidden">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-12 items-center">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7CEBD0]">Your semester so far</span>
+              {selectedSemester && <span className="rounded-full bg-white/80 px-3 py-1 text-xs text-[#53645B]">{selectedSemester.academic_year} · {TERM_SHORT_LABELS[selectedSemester.term]}</span>}
+            </div>
             <div>
-              <span className="text-xs font-medium text-[#A1A1AA] block">
-                Progress
-              </span>
-              <div className="text-3xl font-bold text-white tabular-nums mt-1">
-                {assessmentStats.completed}
-                <span className="text-lg font-medium text-[#71717A]">
-                  /{assessmentStats.total} tasks
-                </span>
+              <p className="text-sm text-[#53645B]">Semester GWA</p>
+              <p className="mt-1 text-6xl sm:text-7xl font-bold tracking-[-0.06em] leading-none text-[#20332A] tabular-nums">{formatGwa(semesterGwa.gwa, decimals)}</p>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#53645B]">
+                {semesterGwa.gwa === null
+                  ? 'Save a final grade for a subject to calculate your semester GWA.'
+                  : 'Based on the final grades you’ve saved for this semester.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#26262C] bg-[#F5FAF5] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-[#53645B]">Little wins so far</p>
+                <p className="mt-2 text-2xl font-bold text-[#20332A] tabular-nums">{assessmentStats.completed}<span className="ml-1 text-sm font-medium text-[#718078]">of {assessmentStats.total}</span></p>
+                <p className="text-xs text-[#718078]">completed this semester</p>
               </div>
+              <RadialGauge percent={completionRatio} size={84} strokeWidth={7} label={<span className="text-base">{completionRatio}%</span>} />
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigate('#/subjects')}
-                className="min-h-[36px] px-3 rounded-full bg-[#1E1E24] hover:bg-[#27272F] text-xs font-medium text-white inline-flex items-center gap-1.5 tabular-nums transition-colors duration-150"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-[#5CD8B4]" />
-                <span>{selectedSemesterSubjects.length} classes</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('#/assessments')}
-                className={`min-h-[36px] px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 tabular-nums transition-colors duration-150 ${
-                  assessmentStats.overdueCount > 0
-                    ? 'bg-[#F87171]/15 text-[#F87171] hover:bg-[#F87171]/25'
-                    : 'bg-[#1E1E24] text-[#A1A1AA] hover:bg-[#27272F] hover:text-white'
-                }`}
-              >
-                {assessmentStats.overdueCount > 0 ? (
-                  <>
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>
-                      {assessmentStats.overdueCount} late · {dueNextCount} due
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Clock className="h-3.5 w-3.5 text-[#5CD8B4]" />
-                    <span>{dueNextCount} due</span>
-                  </>
-                )}
-              </button>
+            <div className="mt-5 grid grid-cols-3 divide-x divide-[#26262C] border-t border-[#26262C] pt-4">
+              <div className="pr-3"><p className="text-xl font-semibold text-[#20332A] tabular-nums">{selectedSemesterSubjects.length}</p><p className="mt-0.5 text-[11px] text-[#718078]">Subjects</p></div>
+              <div className="px-3"><p className="text-xl font-semibold text-[#20332A] tabular-nums">{formatUnits(totalUnits)}</p><p className="mt-0.5 text-[11px] text-[#718078]">Units</p></div>
+              <div className="pl-3"><p className={`text-xl font-semibold tabular-nums ${assessmentStats.overdueCount ? 'text-[#F87171]' : 'text-[#20332A]'}`}>{assessmentStats.overdueCount || dueNextCount}</p><p className="mt-0.5 text-[11px] text-[#718078]">{assessmentStats.overdueCount ? 'Overdue' : 'Due soon'}</p></div>
             </div>
           </div>
-
-          <RadialGauge
-            percent={completionRatio}
-            size={84}
-            strokeWidth={7}
-            label={<span className="text-base">{completionRatio}%</span>}
-          />
         </div>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full bg-[#54DFB5]/10 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-1/3 h-64 w-64 rounded-full bg-[#FFBE70]/10 blur-3xl" />
       </section>
 
-      {/* Visual Subject Cards */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">My subjects</h2>
-          <a
-            href="#/subjects"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('#/subjects');
-            }}
-            className="text-xs font-medium text-[#5CD8B4] hover:text-[#78E6C6] inline-flex items-center gap-1"
-          >
-            <span>View all</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-        </div>
-
-        {subjectCardsData.length === 0 ? (
-          <EmptyState
-            icon={<BookOpen className="h-6 w-6" />}
-            title="No subjects yet"
-            description="Add your classes for this term to get started."
-            actionLabel="Add subject"
-            onAction={() => setSubjectModalOpen(true)}
-          />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {subjectCardsData.map(({ subject, standing }) => {
-              const pct = standing.currentAverage;
-              const barPct =
-                subject.tracking_mode === 'assessments'
-                  ? Math.min(100, Math.max(0, pct ?? 0))
-                  : subject.final_grade !== null
-                    ? 100
-                    : 0;
-
-              return (
-                <a
-                  key={subject.id}
-                  href={`#/subjects/${subject.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(`#/subjects/${subject.id}`);
-                  }}
-                  className="gradi-card p-5 flex flex-col justify-between gap-4 hover:-translate-y-[1px] hover:border-[#5CD8B4]/40 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4] group"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 space-y-1.5">
-                      <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#5CD8B4]/12 border border-[#5CD8B4]/20 text-xs font-semibold text-[#5CD8B4]">
-                        {subject.code}
-                      </span>
-                      <h3 className="text-base font-semibold text-white group-hover:text-[#5CD8B4] transition-colors duration-150 truncate">
-                        {subject.name}
-                      </h3>
-                    </div>
-
-                    <div className="text-right shrink-0 tabular-nums">
-                      <div className="text-xl font-bold text-white">
-                        {subject.tracking_mode === 'assessments'
-                          ? pct !== null
-                            ? `${pct.toFixed(0)}%`
-                            : '—'
-                          : subject.final_status ??
-                            (subject.final_grade !== null
-                              ? formatNumericGrade(subject.final_grade)
-                              : '—')}
-                      </div>
-                      {subject.tracking_mode === 'assessments' &&
-                        (subject.final_status || subject.final_grade !== null) && (
-                          <span className="text-xs font-semibold text-[#5CD8B4]">
-                            {subject.final_status ??
-                              formatNumericGrade(subject.final_grade)}
-                          </span>
-                        )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 h-2 rounded-full bg-white/[0.06] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#78E6C6] to-[#3BB896] transition-all duration-300"
-                        style={{ width: `${barPct}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-[#71717A] tabular-nums shrink-0">
-                      {subject.tracking_mode === 'assessments'
-                        ? `${standing.completedAssessments}/${standing.totalAssessments}`
-                        : formatUnits(subject.units)}
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Bottom 2-Column Visual Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="gradi-card p-6 space-y-3">
-          <h2 className="text-base font-semibold text-white">Averages</h2>
-          <SubjectPerformanceBarChart
-            data={subjectCardsData
-              .filter((d) => d.subject.tracking_mode === 'assessments')
-              .map((d) => ({
-                id: d.subject.id,
-                code: d.subject.code,
-                name: d.subject.name,
-                percentage: d.standing.currentAverage,
-              }))}
-            onSelectSubject={(id) => navigate(`#/subjects/${id}`)}
-          />
-        </div>
-
-        <div className="gradi-card p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-white">Up next</h2>
-            <a
-              href="#/assessments"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('#/assessments');
-              }}
-              className="text-xs font-medium text-[#5CD8B4] hover:text-[#78E6C6] inline-flex items-center gap-1"
-            >
-              <span>See all</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)] gap-8 xl:gap-10 items-start">
+        <section className="space-y-4">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-white">Your notebooks <span aria-hidden="true">📚</span></h2>
+              <p className="mt-1 text-sm text-[#A1A1AA]">Choose a subject to jump back in.</p>
+            </div>
+            <a href="#/subjects" onClick={(e) => { e.preventDefault(); navigate('#/subjects'); }} className="shrink-0 text-sm font-medium text-[#5CD8B4] hover:text-[#78E6C6] inline-flex items-center gap-1.5">
+              All subjects <ArrowRight className="h-4 w-4" />
             </a>
           </div>
 
-          {assessmentStats.upcoming14.length === 0 ? (
-            <div className="rounded-xl bg-[#1E1E24] px-4 py-4 text-xs text-[#A1A1AA] flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#5CD8B4]" />
-              <span>All caught up!</span>
-            </div>
+          {subjectCardsData.length === 0 ? (
+            <EmptyState icon={<BookOpen className="h-6 w-6" />} title="Add your first subject" description="Start with one subject. You can add its grade groups and first assessment right after." actionLabel="Add subject" onAction={() => setSubjectModalOpen(true)} />
           ) : (
-            <div className="space-y-2.5">
-              {assessmentStats.upcoming14.slice(0, 3).map((item) => (
-                <a
-                  key={item.id}
-                  href={`#/subjects/${item.subjectId}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(`#/subjects/${item.subjectId}`);
-                  }}
-                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#1E1E24] hover:bg-[#27272F] transition-colors duration-150"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                        item.overdue ? 'bg-[#F87171]' : 'bg-[#FBBF24]'
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-white truncate">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-[#71717A]">
-                        {item.subjectCode}
-                      </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {subjectCardsData.map(({ subject, standing }, cardIndex) => {
+                const pct = standing.currentAverage;
+                const progress = subject.tracking_mode === 'assessments' ? Math.min(100, Math.max(0, pct ?? 0)) : subject.final_grade !== null ? 100 : 0;
+                const gradeLabel = subject.tracking_mode === 'assessments' ? pct !== null ? `${pct.toFixed(0)}%` : 'No scores' : subject.final_status ?? (subject.final_grade !== null ? formatNumericGrade(subject.final_grade) : 'No grade');
+                const notebookThemes = ['bg-[#DDF7EB] text-[#168264]', 'bg-[#FFF0D9] text-[#9C6200]', 'bg-[#E9E4FF] text-[#6550A6]', 'bg-[#FFE5E5] text-[#A74747]'];
+                return (
+                  <a key={subject.id} href={`#/subjects/${subject.id}`} onClick={(e) => { e.preventDefault(); navigate(`#/subjects/${subject.id}`); }} className="group relative overflow-hidden rounded-[22px] border border-[#DEE7DF] bg-white p-4 shadow-[0_5px_16px_rgba(35,65,48,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(35,65,48,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4] sm:p-5">
+                    <div className={`mb-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${notebookThemes[cardIndex % notebookThemes.length]}`}><BookOpen className="h-5 w-5" /></div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5CD8B4]">{subject.code}</span>
+                        <span className="text-[11px] text-[#71717A]">{formatUnits(subject.units)}</span>
+                      </div>
+                      <h3 className="mt-0.5 truncate text-base font-semibold text-white group-hover:text-[#7CEBD0]">{subject.name}</h3>
+                      <div className="mt-3 flex items-center gap-2.5">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E0EBE2]"><div className="h-full rounded-full bg-[#54DFB5] transition-[width]" style={{ width: `${progress}%` }} /></div>
+                        <span className="whitespace-nowrap text-[11px] text-[#A1A1AA] tabular-nums">{progress}%</span>
+                      </div>
                     </div>
-                  </div>
-                  <StatusBadge
-                    variant={item.overdue ? 'red' : 'amber'}
-                    icon="none"
-                    label={formatDueLabel(item.dueDate)}
-                  />
-                </a>
-              ))}
+                    <div className="mt-4 flex items-center justify-between border-t border-[#DEE7DF] pt-3">
+                      <span className="text-[11px] text-[#718078]">{subject.tracking_mode === 'assessments' ? `${standing.completedAssessments}/${standing.totalAssessments} scored` : 'Manual grade'}</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0F7F1] px-2.5 py-1 text-xs font-semibold text-[#20332A]">{gradeLabel}<ArrowRight className="h-3 w-3 text-[#168264] transition-transform group-hover:translate-x-0.5" /></span>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           )}
-        </div>
-      </section>
+        </section>
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-white">Coming up</h2>
+            <p className="mt-1 text-sm text-[#A1A1AA]">Deadlines in the next 14 days.</p>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-[#26262C] bg-white/90">
+            {assessmentStats.upcoming14.length === 0 ? (
+              <div className="flex items-start gap-3 px-4 py-5">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 text-[#5CD8B4]" />
+                <div><p className="text-sm font-medium text-white">Nothing due soon</p><p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">Add due dates to assessments and they’ll show up here.</p></div>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#26262C]">
+                {assessmentStats.upcoming14.slice(0, 5).map((item) => (
+                  <a key={item.id} href={`#/subjects/${item.subjectId}`} onClick={(e) => { e.preventDefault(); navigate(`#/subjects/${item.subjectId}`); }} className="flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.035]">
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.overdue ? 'bg-[#F87171]' : 'bg-[#FBBF24]'}`} />
+                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-white">{item.name}</span><span className="mt-0.5 block text-xs text-[#71717A]">{item.subjectCode}</span></span>
+                    <StatusBadge variant={item.overdue ? 'red' : 'amber'} icon="none" label={formatDueLabel(item.dueDate)} />
+                  </a>
+                ))}
+              </div>
+            )}
+            <a href="#/assessments" onClick={(e) => { e.preventDefault(); navigate('#/assessments'); }} className="flex min-h-11 items-center justify-between border-t border-white/[0.07] px-4 text-xs font-medium text-[#5CD8B4] hover:bg-white/[0.035]">
+              All assessments <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <div className="rounded-2xl border border-[#5CD8B5]/15 bg-[#5CD8B5]/[0.045] p-4">
+            <p className="text-xs font-semibold text-[#7CEBD0]">Cumulative GWA</p>
+            <p className="mt-1 text-2xl font-bold tracking-tight text-white tabular-nums">{formatGwa(cumulativeGwa.gwa, decimals)}</p>
+            <p className="mt-1 text-xs text-[#A1A1AA]">Across saved final grades from all semesters.</p>
+          </div>
+        </section>
+      </div>
 
       {selectedSemester && (
         <SubjectModal
           open={subjectModalOpen}
           onClose={() => setSubjectModalOpen(false)}
           semesterId={selectedSemester.id}
+          onCreated={(subject) => navigate(`#/subjects/${subject.id}`)}
         />
       )}
     </div>

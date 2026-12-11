@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as api from '@/api/gradiApi';
 import { Modal } from '@/components/ui/Modal';
-import { computeAssessmentPercentage } from '@/services/calculations';
+import {
+  computeAssessmentPercentage,
+  getAssessmentWeightForSave,
+} from '@/services/calculations';
 import { ASSESSMENT_CATEGORY_TYPES } from '@/services/constants';
 import { validateAssessmentInput } from '@/services/validators';
 import { useAppState } from '@/state/AppStateContext';
@@ -18,6 +21,7 @@ export function AssessmentModal({
   onClose,
   subject,
   categories,
+  assessments,
   editing,
   defaultCategoryId,
 }: {
@@ -25,6 +29,7 @@ export function AssessmentModal({
   onClose: () => void;
   subject: Subject;
   categories: AssessmentCategory[];
+  assessments: Assessment[];
   editing?: Assessment | null;
   defaultCategoryId?: string | null;
 }) {
@@ -42,6 +47,7 @@ export function AssessmentModal({
   const [totalPoints, setTotalPoints] = useState('100');
   const [percentage, setPercentage] = useState('');
   const [weight, setWeight] = useState('10');
+  const [customShare, setCustomShare] = useState(false);
   const [dueDate, setDueDate] = useState('');
   const [isCompleted, setIsCompleted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -63,6 +69,7 @@ export function AssessmentModal({
         editing.percentage !== null ? String(editing.percentage) : '',
       );
       setWeight(String(editing.weight));
+      setCustomShare(subject.weighting_mode === 'category' && editing.weight > 0);
       setDueDate(editing.due_date ?? '');
       setIsCompleted(editing.is_completed);
     } else {
@@ -84,10 +91,29 @@ export function AssessmentModal({
       setTotalPoints('100');
       setPercentage('');
       setWeight(subject.weighting_mode === 'category' ? '50' : '10');
+      setCustomShare(false);
       setDueDate('');
       setIsCompleted(false);
     }
   }, [open, editing, categories, defaultCategoryId, subject.weighting_mode]);
+
+  const selectedCategory = categories.find((category) => category.id === categoryId);
+  const categoryName = creatingNewCategory ? newCategoryName.trim() || 'this category' : selectedCategory?.name ?? 'this category';
+  const categoryAssessmentCount = creatingNewCategory
+    ? 1
+    : assessments.filter((assessment) => assessment.category_id === categoryId).length +
+      (editing?.category_id === categoryId ? 0 : 1);
+  const categoryHasCustomShares = !creatingNewCategory && assessments.some(
+    (assessment) =>
+      assessment.category_id === categoryId &&
+      assessment.id !== editing?.id &&
+      assessment.weight > 0,
+  );
+  const customShareValue = getAssessmentWeightForSave(
+    subject.weighting_mode,
+    customShare,
+    Number(weight),
+  );
 
   const previewPercentage = useMemo(() => {
     if (inputMethod === 'raw') {
@@ -119,11 +145,16 @@ export function AssessmentModal({
       score,
       total_points: totalPoints,
       percentage,
-      weight,
+      weight:
+        subject.weighting_mode === 'category' && !customShare ? '0' : weight,
       is_completed: isCompleted,
       creatingNewCategory,
       newCategoryName,
     });
+    if (subject.weighting_mode === 'category' && categoryHasCustomShares && !customShare) {
+      setErrors({ customShare: 'Set a custom share for this assessment to continue.' });
+      return;
+    }
     if (!check.valid) {
       setErrors(check.errors);
       return;
@@ -164,7 +195,7 @@ export function AssessmentModal({
           score: parsedScore,
           total_points: parsedTotal,
           percentage: parsedPct,
-          weight: Number(weight),
+          weight: customShareValue,
           due_date: dueDate || null,
           is_completed: isCompleted,
         });
@@ -178,7 +209,7 @@ export function AssessmentModal({
           score: parsedScore,
           total_points: parsedTotal,
           percentage: parsedPct,
-          weight: Number(weight),
+          weight: customShareValue,
           due_date: dueDate || null,
           is_completed: isCompleted,
         });
@@ -202,7 +233,7 @@ export function AssessmentModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={editing ? 'Edit score or task' : 'Add score or task'}
+      title={editing ? 'Edit assessment' : 'Add assessment'}
       description={`${subject.code} · ${subject.name}`}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -213,7 +244,7 @@ export function AssessmentModal({
               htmlFor="ass-category"
               className="block text-sm font-medium text-[#A1A1AA]"
             >
-              Group / Category
+              Grade group
             </label>
             {categories.length > 0 && !editing && (
               <button
@@ -289,7 +320,7 @@ export function AssessmentModal({
                     htmlFor="new-cat-weight"
                     className="block text-xs text-[#A1A1AA] mb-1"
                   >
-                    Category weight (% of subject grade)
+                    Grade group share of subject grade (%)
                   </label>
                   <input
                     id="new-cat-weight"
@@ -495,7 +526,7 @@ export function AssessmentModal({
         {/* Live Computed Percentage Preview */}
         <div className="rounded-xl bg-[#5CD8B4]/10 border border-[#5CD8B4]/25 px-3.5 py-2.5 flex items-center justify-between">
           <span className="text-xs sm:text-sm text-[#A1A1AA]">
-            Computed percentage
+            Your score percentage
           </span>
           <span className="text-sm font-semibold text-[#5CD8B4] tabular-nums">
             {previewPercentage !== null
@@ -505,35 +536,53 @@ export function AssessmentModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label
-              htmlFor="ass-weight"
-              className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
-            >
-              {subject.weighting_mode === 'category'
-                ? 'Relative weight (%)'
-                : 'Weight (%)'}
-            </label>
-            <input
-              id="ass-weight"
-              type="number"
-              step="0.5"
-              min="0"
-              max="100"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white tabular-nums focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]"
-            />
-            {errors.weight && (
-              <p
-                role="alert"
-                aria-live="polite"
-                className="text-xs text-[#F87171] mt-1.5"
-              >
-                {errors.weight}
-              </p>
-            )}
-          </div>
+          {subject.weighting_mode === 'individual' ? (
+            <div>
+              <label htmlFor="ass-weight" className="block text-sm font-medium text-[#A1A1AA] mb-1.5">
+                Share of subject grade (%)
+              </label>
+              <input id="ass-weight" type="number" step="0.5" min="0" max="100" value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white tabular-nums focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]" />
+              {errors.weight && <p role="alert" aria-live="polite" className="text-xs text-[#F87171] mt-1.5">{errors.weight}</p>}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <details className="rounded-xl bg-[#1E1E24] border border-[#26262C] p-3" open={customShare}>
+                <summary className="cursor-pointer text-sm font-medium text-[#A1A1AA]">Advanced options</summary>
+                <div className="pt-3 space-y-3">
+                  <label className="flex items-center gap-2 text-sm text-white">
+                    <input type="checkbox" checked={customShare} onChange={(e) => setCustomShare(e.target.checked)} className="h-4 w-4 accent-[#5CD8B4]" />
+                    Set a custom share
+                  </label>
+                  {customShare && (
+                    <div>
+                      <label htmlFor="ass-weight" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
+                        This assessment&apos;s share of the {categoryName} grade (%)
+                      </label>
+                      <input id="ass-weight" type="number" step="0.5" min="0" max="100" value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full min-h-[44px] rounded-xl bg-[#141418] border border-[#26262C] px-3.5 text-sm text-white tabular-nums focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]" />
+                      {errors.weight && <p role="alert" aria-live="polite" className="text-xs text-[#F87171] mt-1.5">{errors.weight}</p>}
+                      <p className="text-xs text-[#71717A] mt-2">Use this if your syllabus says this assessment counts differently from other assessments in this category.</p>
+                    </div>
+                  )}
+                </div>
+              </details>
+              {!customShare && categoryHasCustomShares && (
+                <div className="px-1 space-y-1">
+                  <p className="text-xs text-[#FBBF24]">This group already uses custom shares. Set this assessment’s share from your syllabus so it counts toward your grade.</p>
+                  {errors.customShare && <p role="alert" className="text-xs text-[#F87171]">{errors.customShare}</p>}
+                </div>
+              )}
+              {!customShare && !categoryHasCustomShares && categoryAssessmentCount > 0 && (
+                <p className="text-xs text-[#71717A] px-1">
+                  {categoryAssessmentCount === 1
+                    ? `This is the only assessment in ${categoryName}, so it represents 100% of that category.`
+                    : `These ${categoryAssessmentCount} assessments share ${categoryName} equally. Each represents ${(100 / categoryAssessmentCount).toFixed(2).replace(/\.00$/, '')}% of that category.`}{' '}
+                  {selectedCategory
+                    ? `The ${categoryName} category contributes ${selectedCategory.weight}% to your subject grade.`
+                    : 'The grade group share contributes to your subject grade.'}
+                </p>
+              )}
+            </div>
+          )}
 
           <div>
             <label

@@ -116,7 +116,7 @@ export function AnalyticsView() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="gradi-hero-glow rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#5CD8B4]">Best grade</span>
+            <span className="text-xs font-medium text-[#5CD8B4]">Best subject grade</span>
             <Award className="h-4 w-4 text-[#5CD8B4]" />
           </div>
           <div className="text-3xl font-bold text-white tabular-nums mt-2">
@@ -126,7 +126,7 @@ export function AnalyticsView() {
 
         <div className="gradi-card p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#A1A1AA]">Lowest grade</span>
+            <span className="text-xs font-medium text-[#A1A1AA]">Most room to improve</span>
             <TrendingUp className="h-4 w-4 text-[#71717A]" />
           </div>
           <div className="text-3xl font-bold text-white tabular-nums mt-2">
@@ -136,7 +136,7 @@ export function AnalyticsView() {
 
         <div className="gradi-card p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#A1A1AA]">Passed units</span>
+            <span className="text-xs font-medium text-[#A1A1AA]">Units completed</span>
             <BookOpen className="h-4 w-4 text-[#71717A]" />
           </div>
           <div className="text-3xl font-bold text-white tabular-nums mt-2">
@@ -148,7 +148,7 @@ export function AnalyticsView() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-medium text-[#A1A1AA]">
-                Tasks done
+                Assessments done
               </span>
             </div>
             <div className="text-3xl font-bold text-white tabular-nums mt-2">
@@ -166,7 +166,7 @@ export function AnalyticsView() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="gradi-card p-5 space-y-3">
-          <h3 className="text-base font-semibold text-white">GWA trend</h3>
+          <h3 className="text-base font-semibold text-white">GWA over time</h3>
           <GwaTrendLineChart points={trendPoints} decimals={decimals} />
         </div>
 

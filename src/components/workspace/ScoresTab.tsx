@@ -11,7 +11,10 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RadialGauge } from '@/components/ui/VisualMeters';
-import { computeAssessmentPercentage } from '@/services/calculations';
+import {
+  computeAssessmentPercentage,
+  getEqualAssessmentShares,
+} from '@/services/calculations';
 import type {
   Assessment,
   AssessmentCategory,
@@ -101,7 +104,7 @@ export function ScoresTab({
             />
             <div>
               <span className="text-xs font-medium text-[#5CD8B4]">
-                Current Standing
+                Average on scored work
               </span>
               <div className="text-2xl font-bold text-white tabular-nums mt-0.5">
                 {standing.currentAverage !== null
@@ -109,7 +112,7 @@ export function ScoresTab({
                   : 'No scores yet'}
               </div>
               <span className="text-xs text-[#A1A1AA] tabular-nums">
-                {standing.earnedContribution.toFixed(1)}% earned of 100%
+                {standing.earnedContribution.toFixed(1)}% already added to your final grade
               </span>
             </div>
           </div>
@@ -117,7 +120,7 @@ export function ScoresTab({
           <div className="grid grid-cols-2 gap-2.5 sm:w-auto w-full">
             <div className="rounded-xl bg-[#141418]/90 border border-[#26262C] px-3.5 py-2.5">
               <span className="block text-[11px] text-[#71717A]">
-                Done / Left
+                Grade weight done / remaining
               </span>
               <span className="text-sm font-semibold text-white tabular-nums">
                 {standing.completedWeight}% · {standing.remainingWeight}%
@@ -125,7 +128,7 @@ export function ScoresTab({
             </div>
             <div className="rounded-xl bg-[#141418]/90 border border-[#26262C] px-3.5 py-2.5">
               <span className="block text-[11px] text-[#71717A]">
-                Pace Estimate
+                Estimated final percentage
               </span>
               <span className="text-sm font-semibold text-[#5CD8B4] tabular-nums">
                 {standing.projectedPercentage !== null
@@ -198,7 +201,7 @@ export function ScoresTab({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-white">
-            Quizzes, labs & exams
+            Scores & assessments
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -207,7 +210,7 @@ export function ScoresTab({
               className="min-h-[40px] px-3.5 rounded-full bg-[#1E1E24] hover:bg-[#27272F] border border-[#26262C] text-xs font-medium text-white inline-flex items-center gap-1.5 transition-colors duration-150"
             >
               <FolderPlus className="h-3.5 w-3.5 text-[#5CD8B4]" />
-              <span>Add group</span>
+              <span>Add grade group</span>
             </button>
             <button
               type="button"
@@ -215,7 +218,7 @@ export function ScoresTab({
               className="min-h-[40px] px-3.5 rounded-full bg-[#5CD8B4] hover:bg-[#78E6C6] text-[#07080A] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Add score</span>
+              <span>Add assessment</span>
             </button>
           </div>
         </div>
@@ -245,7 +248,7 @@ export function ScoresTab({
                       </h4>
                       {subject.weighting_mode === 'category' && (
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#5CD8B4]/12 text-[#5CD8B4] font-semibold tabular-nums">
-                          {cat.weight}%
+                          {cat.weight}% of subject
                         </span>
                       )}
                       {subject.weighting_mode === 'category' &&
@@ -268,7 +271,7 @@ export function ScoresTab({
                       <button
                         type="button"
                         onClick={() => onEditCategory(cat)}
-                        aria-label={`Edit category ${cat.name}`}
+                        aria-label={`Edit grade group ${cat.name}`}
                         className="min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center text-[#A1A1AA] hover:text-white hover:bg-[#1E1E24]"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
@@ -276,13 +279,22 @@ export function ScoresTab({
                       <button
                         type="button"
                         onClick={() => onDeleteCategory(cat)}
-                        aria-label={`Delete category ${cat.name}`}
+                        aria-label={`Delete grade group ${cat.name}`}
                         className="min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center text-[#A1A1AA] hover:text-[#F87171] hover:bg-[#1E1E24]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
+
+                  {subject.weighting_mode === 'category' && catAssessments.length > 0 &&
+                    catAssessments.every((assessment) => assessment.weight === 0) && (
+                      <p className="text-xs text-[#71717A]">
+                        {catAssessments.length === 2
+                          ? `These two ${cat.name.toLowerCase()} share the category equally. Each counts for 50% of the ${cat.name} category; the category contributes ${cat.weight}% to your subject grade.`
+                          : `These ${catAssessments.length} ${cat.name.toLowerCase()} share the category equally. The ${cat.name} category contributes ${cat.weight}% to your subject grade.`}
+                      </p>
+                    )}
 
                   {catAssessments.length === 0 ? (
                     <p className="text-xs text-[#71717A] py-2">
@@ -298,7 +310,7 @@ export function ScoresTab({
                     </p>
                   ) : (
                     <div className="space-y-2">
-                      {catAssessments.map((item) => {
+                      {catAssessments.map((item, itemIndex) => {
                         const pct = computeAssessmentPercentage(item);
                         const isOverdue =
                           !item.is_completed &&
@@ -339,7 +351,13 @@ export function ScoresTab({
                                     />
                                   </div>
                                   <span className="text-[11px] text-[#71717A] tabular-nums truncate">
-                                    {item.weight}%
+                                    {subject.weighting_mode === 'category'
+                                      ? `${catAssessments.every((assessment) => assessment.weight === 0)
+                                          ? getEqualAssessmentShares(catAssessments.length)[itemIndex].toFixed(2).replace(/\.00$/, '')
+                                          : item.weight === 0
+                                            ? 'No share set'
+                                            : `${item.weight}% of ${cat.name}`}`
+                                      : `${item.weight}%`}
                                     {item.due_date ? ` · ${item.due_date}` : ''}
                                   </span>
                                 </div>

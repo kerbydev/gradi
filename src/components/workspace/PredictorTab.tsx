@@ -47,7 +47,7 @@ export function PredictorTab({
         {/* Target Percentage Planner */}
         <div className="gradi-card p-5 space-y-4">
           <h3 className="text-base font-semibold text-white">
-            Target Goal
+            What percentage are you aiming for?
           </h3>
 
           <div className="space-y-2.5">
@@ -139,10 +139,10 @@ export function PredictorTab({
                   : targetPlan.status === 'achievable'
                     ? `Need ${targetPlan.requiredAverage?.toFixed(2)}% on remaining`
                     : targetPlan.status === 'impossible'
-                      ? 'Above 100% needed'
+                      ? 'Goal is out of reach'
                       : targetPlan.status === 'no_remaining'
-                        ? 'No remaining items'
-                        : 'Invalid target'}
+                        ? 'No remaining assessments'
+                        : 'Enter a target from 0% to 100%'}
               </div>
               <p className="text-xs text-[#E4E4E7] leading-relaxed">
                 {targetPlan.message}
@@ -160,7 +160,7 @@ export function PredictorTab({
         <div className="gradi-card p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-white">
-              What-If Scores
+              Try future scores
             </h3>
             <button
               type="button"
@@ -231,7 +231,7 @@ export function PredictorTab({
                           {assessment.name}
                         </p>
                         <p className="text-[11px] text-[#71717A] tabular-nums">
-                          {categoryName} · {effectiveWeight}%
+                          {categoryName} · {effectiveWeight}% of subject grade
                         </p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">

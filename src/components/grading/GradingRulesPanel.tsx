@@ -31,7 +31,7 @@ export function GradingRulesPanel({
     if (!session?.user.id || !deletingRule) return;
     await api.deleteGradingRule(session.user.id, deletingRule.id);
     await refreshWorkspace();
-    showToast('success', 'Grading rule deleted');
+    showToast('success', 'Grade range deleted');
   };
 
   const handleReset = async () => {
@@ -70,7 +70,7 @@ export function GradingRulesPanel({
             className="min-h-[40px] px-3.5 rounded-xl bg-[#5CD8B4] hover:bg-[#78E6C6] text-[#07080A] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-150"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add rule</span>
+            <span>Add grade range</span>
           </button>
         </div>
       </div>
@@ -90,7 +90,7 @@ export function GradingRulesPanel({
         >
           <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>Your grading scale needs an adjustment</span>
+            <span>Your grading scale needs an update</span>
           </div>
           {coverage.overlaps.map((o) => (
             <p key={o} className="text-[#FDE68A] pl-6">
@@ -99,7 +99,7 @@ export function GradingRulesPanel({
           ))}
           {coverage.gaps.length > 0 && (
             <p className="text-[#FDE68A] pl-6">
-              Missing grade coverage between {coverage.gaps.join(', ')}. Add or adjust a rule so every score from 0% to 100% maps to a grade.
+              No grade is set for {coverage.gaps.join(', ')}. Add or adjust a grade range so every score from 0% to 100% has a grade.
             </p>
           )}
         </div>
@@ -128,7 +128,7 @@ export function GradingRulesPanel({
                   setEditingRule(rule);
                   setModalOpen(true);
                 }}
-                aria-label={`Edit rule for ${rule.grade.toFixed(2)}`}
+        aria-label={`Edit grade range for ${rule.grade.toFixed(2)}`}
                 className="min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center text-[#A1A1AA] hover:text-white hover:bg-[#27272F] transition-colors duration-150"
               >
                 <Edit2 className="h-4 w-4" />
@@ -136,7 +136,7 @@ export function GradingRulesPanel({
               <button
                 type="button"
                 onClick={() => setDeletingRule(rule)}
-                aria-label={`Delete rule for ${rule.grade.toFixed(2)}`}
+        aria-label={`Delete grade range for ${rule.grade.toFixed(2)}`}
                 className="min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center text-[#A1A1AA] hover:text-[#F87171] hover:bg-[#27272F] transition-colors duration-150"
               >
                 <Trash2 className="h-4 w-4" />
@@ -157,13 +157,13 @@ export function GradingRulesPanel({
         open={Boolean(deletingRule)}
         onClose={() => setDeletingRule(null)}
         onConfirm={handleDelete}
-        title="Delete grading rule?"
+        title="Delete grade range?"
         description={
           deletingRule
-            ? `Remove the ${deletingRule.min_percent.toFixed(2)}%–${deletingRule.max_percent.toFixed(2)}% (${deletingRule.grade.toFixed(2)}) rule?`
+            ? `Remove the ${deletingRule.min_percent.toFixed(2)}%–${deletingRule.max_percent.toFixed(2)}% range for grade ${deletingRule.grade.toFixed(2)}?`
             : ''
         }
-        confirmLabel="Delete rule"
+        confirmLabel="Delete range"
       />
 
       <ConfirmDialog

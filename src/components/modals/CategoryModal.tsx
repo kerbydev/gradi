@@ -93,8 +93,8 @@ export function CategoryModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={editing ? 'Edit category' : 'Add category'}
-      description="Group similar quizzes, labs, or exams together."
+      title={editing ? 'Edit grade group' : 'Add grade group'}
+      description="Group similar quizzes, assignments, labs, or exams together."
       maxWidthClass="max-w-md"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -103,7 +103,7 @@ export function CategoryModal({
             htmlFor="cat-name"
             className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
           >
-            Category name
+              Grade group name
           </label>
           <input
             id="cat-name"
@@ -155,7 +155,7 @@ export function CategoryModal({
                 htmlFor="cat-weight"
                 className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
               >
-                Category weight (%)
+                Share of subject grade (%)
               </label>
               <input
                 id="cat-weight"
@@ -193,7 +193,7 @@ export function CategoryModal({
             disabled={saving}
             className="min-h-[44px] px-5 rounded-xl bg-[#5CD8B4] hover:bg-[#78E6C6] text-[#07080A] text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : editing ? 'Save changes' : 'Add category'}
+            {saving ? 'Saving…' : editing ? 'Save changes' : 'Add grade group'}
           </button>
         </div>
       </form>

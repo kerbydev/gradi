@@ -15,6 +15,26 @@ export function roundTo2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+export function getAssessmentWeightForSave(
+  weightingMode: Subject['weighting_mode'],
+  customShareEnabled: boolean,
+  enteredWeight: number,
+): number {
+  return weightingMode === 'category' && !customShareEnabled
+    ? 0
+    : enteredWeight;
+}
+
+export function getEqualAssessmentShares(count: number): number[] {
+  if (!Number.isInteger(count) || count < 1) return [];
+  const baseCents = Math.floor(10_000 / count);
+  const extraCents = 10_000 - baseCents * count;
+  return Array.from(
+    { length: count },
+    (_, index) => (baseCents + (index < extraCents ? 1 : 0)) / 100,
+  );
+}
+
 export function computeAssessmentPercentage(
   assessment: Pick<
     Assessment,
