@@ -102,6 +102,10 @@ html[data-theme='dark'] .gradi-sidebar {
   border-color: #2C3C31;
 }
 
+html:not([data-theme='dark']) .gradi-sidebar {
+  background-color: #EAF2EC;
+}
+
 html[data-theme='dark'] .gradi-hero-glow {
   background: radial-gradient(130% 120% at 0% 0%, rgba(84,223,181,0.14) 0%, rgba(84,223,181,0.035) 48%, #17211A 100%);
   border-color: rgba(84,223,181,0.24);

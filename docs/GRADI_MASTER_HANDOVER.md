@@ -266,3 +266,11 @@ This section supersedes earlier notes above wherever they conflict, especially â
 - User shared a dark-mode screenshot showing white subject notebook cards with pale text and asked about the sidebar/remaining white surfaces.
 - `src/index.css` now maps exact `bg-white` surfaces to dark green-charcoal and gives the desktop/mobile sidebar a slightly lighter surface than the page. The Dashboard notebook card text is now intended to contrast on that dark surface. Keep the exact-token selector narrow so hover-only `hover:bg-white/...` utilities do not create always-on fills.
 - Latest checks after this correction: `npm test` passed (14 tests), `npm run typecheck` passed, and `npm run build` passed. Bundle warning remains (674.35 kB minified, 176.72 kB gzip). The supplied screenshot was the only visual inspection; recheck other routes and mobile mode.
+
+### Header and sign-in experience polish â€” 2026-12-11
+
+- Removed the thin bottom divider from the sticky page header in `src/components/layout/AppShell.tsx`, matching the user's request to remove the line between the page title bar and page content.
+- Updated `src/pages/AuthPage.tsx`: sign-in and account creation now have a Gradi intro panel with three short benefits on desktop; the panel is hidden on smaller screens so the form stays focused. The forgot/reset screens keep a centered form with the logo.
+- Simplified sign-in and registration helper text and changed sample email placeholders to the generic `you@school.edu`. Authentication logic, validation, and form fields are unchanged.
+- Verification on 2026-12-11: `npm run typecheck` passed; `npm run build` passed (457.36 kB JS, 121.00 kB gzip). No test suite was run for these presentation-only changes.
+- The active project source was subsequently found to be the separate extracted folder `gradi-main\gradi-main`, so the header, soft-sage light sidebar, and more pronounced auth layout were copied into this Git checkout as well. The auth welcome headline now differs between sign-in and sign-up. Latest build in the active source passed with the existing large-chunk warning (676.08 kB minified JS, 177.23 kB gzip).

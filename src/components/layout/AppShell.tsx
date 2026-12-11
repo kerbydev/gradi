@@ -254,7 +254,7 @@ export function AppShell({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080A]/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 bg-[#07080A]/75 backdrop-blur-xl">
           <div className="max-w-[1160px] mx-auto px-4 sm:px-8 min-h-[72px] py-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button

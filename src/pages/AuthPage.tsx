@@ -164,20 +164,67 @@ export function AuthPage({ view }: { view: AuthView }) {
     }
   };
 
+  const isAccountView = view === 'login' || view === 'register';
+
   return (
-    <div className="min-h-screen bg-[#07080A] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Subtle emerald ambient glow */}
+    <div className="min-h-screen bg-[#07080A] text-white flex items-center justify-center px-4 py-8 sm:px-6 relative overflow-hidden">
       <div
-        className="pointer-events-none absolute top-[-160px] left-1/2 -translate-x-1/2 w-[540px] h-[340px] rounded-full bg-[#5CD8B4]/12 blur-[120px]"
+        className="pointer-events-none absolute -top-40 left-[18%] h-[420px] w-[420px] rounded-full bg-[#5CD8B4]/10 blur-[130px]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-48 right-[8%] h-[400px] w-[400px] rounded-full bg-[#FBBF24]/[0.06] blur-[130px]"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <BrandLogo size="lg" />
-        </div>
+      <main className={`relative z-10 grid w-full items-center gap-8 lg:gap-16 ${isAccountView ? 'max-w-5xl lg:grid-cols-[minmax(0,1fr)_440px]' : 'max-w-md'}`}>
+        {isAccountView && (
+          <section className="hidden lg:block">
+            <BrandLogo size="lg" />
+            <p className="mt-14 text-sm font-semibold tracking-wide text-[#5CD8B4]">YOUR SEMESTER, MADE CLEARER</p>
+            <h2 className="mt-4 max-w-lg text-5xl font-semibold leading-[1.12] tracking-tight text-white">
+              {view === 'login' ? 'Stay on top of school, one score at a time.' : 'A fresh start for a clearer semester.'}
+            </h2>
+            <p className="mt-5 max-w-md text-base leading-7 text-[#A1A1AA]">
+              Keep your subjects and scores together, see how you’re doing, and plan what you need next.
+            </p>
 
-        <div className="rounded-[22px] gradi-card backdrop-blur-2xl p-6 sm:p-8 shadow-2xl shadow-black/70">
+            <div className="mt-10 max-w-lg space-y-3" aria-label="What you can do with Gradi">
+              {[
+                { number: '01', title: 'Track scores', detail: 'Keep every result together' },
+                { number: '02', title: 'See progress', detail: 'Know where you stand' },
+                { number: '03', title: 'Plan ahead', detail: 'Set a goal that feels doable' },
+              ].map((item) => (
+                <div key={item.title} className="flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5CD8B4]/15 text-sm font-semibold text-[#5CD8B4]">{item.number}</span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+                    <p className="mt-0.5 text-xs text-[#A1A1AA]">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="w-full max-w-md justify-self-center">
+          <div className={`mb-5 flex justify-center ${isAccountView ? 'lg:hidden' : ''}`}>
+            <BrandLogo size="lg" />
+          </div>
+
+          {isAccountView && (
+            <div className="mx-auto mb-5 max-w-md text-center lg:hidden">
+              <p className="text-xs font-semibold tracking-[0.16em] text-[#5CD8B4]">YOUR SEMESTER, MADE CLEARER</p>
+              <p className="mt-2 text-lg font-semibold tracking-tight text-white">
+                {view === 'login' ? 'Pick up where you left off.' : 'Your next semester starts here.'}
+              </p>
+              <p className="mt-1 text-sm text-[#A1A1AA]">
+                {view === 'login' ? 'Your subjects, scores, and goals are ready.' : 'Keep your subjects and scores together from day one.'}
+              </p>
+            </div>
+          )}
+
+          <div className="rounded-[24px] gradi-card p-6 sm:p-8 shadow-2xl shadow-black/30">
           {view === 'login' && (
             <>
               <div className="mb-6">
@@ -185,7 +232,7 @@ export function AuthPage({ view }: { view: AuthView }) {
                   Welcome back
                 </h1>
                 <p className="text-sm text-[#A1A1AA] mt-1">
-                  Track scores, plan your goals, and understand your GWA.
+                  Pick up where you left off.
                 </p>
               </div>
 
@@ -214,7 +261,7 @@ export function AuthPage({ view }: { view: AuthView }) {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@g.msuiit.edu.ph"
+                    placeholder="you@school.edu"
                     className="w-full min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white placeholder-[#71717A] focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]"
                   />
                 </div>
@@ -297,7 +344,7 @@ export function AuthPage({ view }: { view: AuthView }) {
                   Create your account
                 </h1>
                 <p className="text-sm text-[#A1A1AA] mt-1">
-                  Start fresh and track every subject with ease.
+                  Start tracking your subjects and scores.
                 </p>
               </div>
 
@@ -355,7 +402,7 @@ export function AuthPage({ view }: { view: AuthView }) {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@university.edu"
+                    placeholder="you@school.edu"
                     className="w-full min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white placeholder-[#71717A] focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]"
                   />
                 </div>
@@ -630,8 +677,9 @@ export function AuthPage({ view }: { view: AuthView }) {
               </div>
             </>
           )}
-        </div>
-      </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
