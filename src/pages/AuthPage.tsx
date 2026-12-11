@@ -185,7 +185,7 @@ export function AuthPage({ view }: { view: AuthView }) {
                   Welcome back
                 </h1>
                 <p className="text-sm text-[#A1A1AA] mt-1">
-                  Check your grades, deadlines, and GWA in seconds.
+                  Track scores, plan your goals, and understand your GWA.
                 </p>
               </div>
 

@@ -104,7 +104,7 @@ export function FinalGradeTab({
             }`}
           >
             <div className="text-sm font-semibold text-white">
-              Convert average
+              Use current average
             </div>
             <div className="text-xs text-[#A1A1AA] mt-1 tabular-nums">
               {standing.currentAverage !== null
@@ -144,7 +144,7 @@ export function FinalGradeTab({
             }`}
           >
             <div className="text-sm font-semibold text-white">
-              Status mark
+              Enter a status
             </div>
             <div className="text-xs text-[#A1A1AA] mt-1">
               INC, IP, DR, WDRW
@@ -181,13 +181,14 @@ export function FinalGradeTab({
               value={manualGrade}
               onChange={onManualGradeChange}
             />
+            <p className="text-xs text-[#A1A1AA]">On the Philippine scale, 1.00 is the highest grade and 5.00 is the lowest.</p>
           </div>
         )}
 
         {finalMode === 'status' && (
           <div className="space-y-2">
             <span className="block text-xs font-medium text-[#A1A1AA]">
-              Select status (excluded from GWA)
+              Select a status (not included in GWA)
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {NON_NUMERIC_STATUSES.map((st) => (
@@ -206,6 +207,9 @@ export function FinalGradeTab({
                 </button>
               ))}
             </div>
+            <p className="text-xs text-[#A1A1AA]">
+              <span className="font-medium text-white">{NON_NUMERIC_STATUS_LABELS[manualStatus]}</span> · Status grades are not included in your GWA.
+            </p>
           </div>
         )}
 
@@ -232,10 +236,10 @@ export function FinalGradeTab({
           >
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                Grading scale rules
+                Grading scale
               </h3>
               <p className="text-xs text-[#A1A1AA]">
-                {gradingProfile.name} · Customize how percentages convert to 1.00–5.00
+                {gradingProfile.name} · Set how percentages convert to grades
               </p>
             </div>
             {rulesExpanded ? (

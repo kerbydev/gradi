@@ -5,6 +5,9 @@ import {
   computeSubjectStanding,
   computeTargetPlan,
   computeWhatIfProjection,
+  getAssessmentWeightForSave,
+  getEqualAssessmentShares,
+  getEffectiveAssessmentWeights,
   mapPercentageToGrade,
 } from '@/services/calculations';
 import { DEFAULT_MSUIIT_RULES } from '@/services/constants';
@@ -116,6 +119,55 @@ describe('computeAssessmentPercentage', () => {
 });
 
 describe('computeSubjectStanding & predictor', () => {
+  it('automatically splits an all-default category equally and recalculates as items change', () => {
+    const subject = makeSubject({ weighting_mode: 'category' });
+    const category = makeCategory({ weight: 50 });
+    const one = [makeAssessment({ id: 'one', weight: 0 })];
+    expect(getEffectiveAssessmentWeights(subject, [category], one).get('one')).toBe(50);
+
+    const two = [...one, makeAssessment({ id: 'two', weight: 0 })];
+    const twoWeights = getEffectiveAssessmentWeights(subject, [category], two);
+    expect(twoWeights.get('one')).toBe(25);
+    expect(twoWeights.get('two')).toBe(25);
+
+    const three = [...two, makeAssessment({ id: 'three', weight: 0 })];
+    const threeWeights = getEffectiveAssessmentWeights(subject, [category], three);
+    expect(threeWeights.get('one')).toBeCloseTo(50 / 3);
+    expect(threeWeights.get('two')).toBeCloseTo(50 / 3);
+    expect(threeWeights.get('three')).toBeCloseTo(50 / 3);
+
+    const afterRemoval = getEffectiveAssessmentWeights(subject, [category], two);
+    expect(afterRemoval.get('one')).toBe(25);
+    expect(afterRemoval.get('three')).toBeUndefined();
+  });
+
+  it('rounds displayed equal shares so their total never exceeds 100%', () => {
+    for (const count of [1, 2, 3, 6, 7]) {
+      const shares = getEqualAssessmentShares(count);
+      expect(shares.reduce((sum, share) => sum + Math.round(share * 100), 0)).toBe(10_000);
+    }
+    expect(getEqualAssessmentShares(3)).toEqual([33.34, 33.33, 33.33]);
+  });
+
+  it('keeps explicit custom shares on edit and applies them to the category weight', () => {
+    const subject = makeSubject({ weighting_mode: 'category' });
+    const category = makeCategory({ weight: 50 });
+    const existingCustom = makeAssessment({ id: 'custom', weight: 35 });
+    const savedWeight = getAssessmentWeightForSave('category', existingCustom.weight > 0, existingCustom.weight);
+    expect(savedWeight).toBe(35);
+    expect(getEffectiveAssessmentWeights(subject, [category], [existingCustom]).get('custom')).toBe(17.5);
+
+    expect(getAssessmentWeightForSave('category', false, 35)).toBe(0);
+    expect(getAssessmentWeightForSave('category', true, 40)).toBe(40);
+  });
+
+  it('leaves individual assessment weights unchanged', () => {
+    expect(getAssessmentWeightForSave('individual', false, 27)).toBe(27);
+    const subject = makeSubject({ weighting_mode: 'individual' });
+    const assessment = makeAssessment({ id: 'individual', weight: 27 });
+    expect(getEffectiveAssessmentWeights(subject, [], [assessment]).get('individual')).toBe(27);
+  });
+
   it('matches individual weighting reference vector', () => {
     const subject = makeSubject({ weighting_mode: 'individual' });
     const assessments: Assessment[] = [

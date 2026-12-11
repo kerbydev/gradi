@@ -36,7 +36,7 @@ Gradi is a student-first academic grade tracker, target grade predictor, and GWA
 
 2. **Database schema (only needed for a new Supabase project)**
    - Open your Supabase dashboard → **SQL Editor**.
-   - Run the contents of `database/schema.sql`. It creates all tables, triggers, RPCs, and Row Level Security policies.
+   - Run the contents of `database/Gradi_Database_Setup.sql`. It creates all tables, triggers, RPCs, and Row Level Security policies.
    - If your Supabase project already has the schema applied, skip this step.
 
 ---
@@ -141,7 +141,7 @@ Click your profile card at the bottom of the sidebar to open **Settings**:
 ├── tsconfig.json               # TypeScript configuration
 ├── .env                        # Local Supabase URL & publishable key (git-ignored)
 ├── database/
-│   ├── schema.sql              # Supabase Postgres schema, RPCs & RLS policies
+│   ├── Gradi_Database_Setup.sql # Supabase Postgres schema, RPCs & RLS policies
 │   └── rls_tests.sql           # Database RLS verification script
 ├── docs/
 │   └── MANUAL_TESTS.md         # Manual QA test checklist

@@ -19,10 +19,12 @@ import {
 } from '@/services/constants';
 import { useAppState } from '@/state/AppStateContext';
 import { useRouter } from '@/state/RouterContext';
+import { useTheme, type ThemePreference } from '@/state/ThemeContext';
 import type { GwaDecimals } from '@/types/gradi';
 
 export function SettingsPage() {
   const { navigate } = useRouter();
+  const { preference, setPreference } = useTheme();
   const {
     session,
     snapshot,
@@ -157,6 +159,24 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
+      <section className="gradi-card p-5 space-y-3" aria-labelledby="appearance-heading">
+        <div>
+          <h3 id="appearance-heading" className="text-base font-semibold text-white">Appearance</h3>
+          <p className="mt-1 text-xs text-[#71717A]">Choose how Gradi looks on this device.</p>
+        </div>
+        <label htmlFor="theme-preference" className="sr-only">Color theme</label>
+        <select
+          id="theme-preference"
+          value={preference}
+          onChange={(event) => setPreference(event.target.value as ThemePreference)}
+          className="w-full max-w-sm min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white focus:outline-none focus:border-[#5CD8B4]"
+        >
+          <option value="system">Use device setting</option>
+          <option value="light">Light mode</option>
+          <option value="dark">Dark mode</option>
+        </select>
+      </section>
+
       {/* 1. Profile */}
       <form onSubmit={handleSaveProfile} className="gradi-card p-5 space-y-4">
         <div className="flex items-center gap-2">
@@ -242,8 +262,9 @@ export function SettingsPage() {
             htmlFor="set-decimals"
             className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
           >
-            GWA decimal places
+            GWA display precision
           </label>
+          <p className="mb-1.5 text-xs text-[#71717A]">Choose how many decimal places to show. This does not change your grades.</p>
           <select
             id="set-decimals"
             value={gwaDecimals}
@@ -311,7 +332,7 @@ export function SettingsPage() {
             {semesters.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.academic_year} · {TERM_SHORT_LABELS[s.term]} (
-                {s.status === 'active' ? 'Active' : 'Archived'})
+                {s.status === 'active' ? 'Current' : 'Past'})
               </option>
             ))}
           </select>
@@ -393,10 +414,10 @@ export function SettingsPage() {
           >
             <div>
               <h3 className="text-base font-semibold text-white">
-                Grading preferences
+              Grading scale
               </h3>
               <p className="text-xs text-[#A1A1AA] mt-0.5">
-                {activeGradingProfile.name} · Tap to view or edit rules
+                {activeGradingProfile.name} · Choose how percentages convert to grades
               </p>
             </div>
             {rulesExpanded ? (
@@ -445,7 +466,7 @@ export function SettingsPage() {
             className="min-h-[44px] px-4 rounded-xl bg-[#1E1E24] hover:bg-[#27272F] border border-[#26262C] text-sm font-medium text-white inline-flex items-center gap-2 transition-colors duration-150"
           >
             <Download className="h-4 w-4 text-[#5CD8B4]" />
-            <span>Export my data as JSON</span>
+            <span>Download a data backup</span>
           </button>
 
           <button

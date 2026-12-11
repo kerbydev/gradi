@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -37,6 +37,7 @@ export function AssessmentsPage() {
     useAppState();
 
   const [filter, setFilter] = useState<TaskFilter>('all');
+  const [quickAddSubjectId, setQuickAddSubjectId] = useState('');
   const [editingPair, setEditingPair] = useState<{
     assessment: Assessment | null;
     subject: Subject;
@@ -50,6 +51,12 @@ export function AssessmentsPage() {
       selectedSemesterSubjects.filter((s) => s.tracking_mode === 'assessments'),
     [selectedSemesterSubjects],
   );
+
+  useEffect(() => {
+    if (!assessmentSubjects.some((subject) => subject.id === quickAddSubjectId)) {
+      setQuickAddSubjectId(assessmentSubjects[0]?.id ?? '');
+    }
+  }, [assessmentSubjects, quickAddSubjectId]);
 
   const tasks = useMemo(() => {
     if (!snapshot) return [];
@@ -115,8 +122,8 @@ export function AssessmentsPage() {
     return (
       <EmptyState
         icon={<CheckSquare className="h-6 w-6" />}
-        title="No subjects in this term yet"
-        description="Add your subjects first, then track every quiz, lab, and exam deadline in one place."
+        title="No subjects in this semester yet"
+        description="Add subjects first, then keep quizzes, assignments, and exam dates together here."
         actionLabel="Go to Subjects"
         onAction={() => navigate('#/subjects')}
       />
@@ -151,19 +158,29 @@ export function AssessmentsPage() {
         </div>
 
         {assessmentSubjects.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+          {assessmentSubjects.length > 1 && (
+            <select
+              aria-label="Choose a subject for the new assessment"
+              value={quickAddSubjectId}
+              onChange={(event) => setQuickAddSubjectId(event.target.value)}
+              className="min-h-[42px] max-w-[220px] rounded-full bg-[#141418] border border-[#26262C] px-3.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#5CD8B4]"
+            >
+              {assessmentSubjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}
+            </select>
+          )}
           <button
             type="button"
-            onClick={() =>
-              setEditingPair({
-                assessment: null,
-                subject: assessmentSubjects[0],
-              })
-            }
+            onClick={() => {
+              const subject = assessmentSubjects.find((item) => item.id === quickAddSubjectId) ?? assessmentSubjects[0];
+              if (subject) setEditingPair({ assessment: null, subject });
+            }}
             className="min-h-[42px] px-4 rounded-full bg-gradient-to-r from-[#6AE2BF] to-[#44C29E] hover:from-[#7CEBD0] hover:to-[#56CFA9] text-[#060709] text-sm font-semibold inline-flex items-center gap-1.5 shadow-[0_4px_18px_rgba(92,216,180,0.22)] active:scale-[0.98] transition-all duration-150"
           >
             <Plus className="h-4 w-4" />
-            <span>Add task</span>
+            <span>Add assessment</span>
           </button>
+          </div>
         )}
       </div>
 
@@ -173,7 +190,7 @@ export function AssessmentsPage() {
           title="Nothing to show here"
           description={
             filter === 'overdue'
-              ? 'No overdue items right now. Great job staying on top of your classes!'
+              ? 'No overdue items right now. You’re all caught up.'
               : 'Add quizzes, labs, or upcoming exams inside any subject to keep track of due dates.'
           }
           actionLabel="Browse Subjects"
@@ -182,7 +199,7 @@ export function AssessmentsPage() {
       ) : (
         <div className="space-y-2.5">
           {filteredTasks.map(
-            ({ assessment, subject, overdue, dueSoon }) => {
+            ({ assessment, subject, categoryName, overdue, dueSoon }) => {
               const pct = computeAssessmentPercentage(assessment);
               return (
                 <div
@@ -214,9 +231,8 @@ export function AssessmentsPage() {
                           {assessment.name}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#71717A] tabular-nums">
-                        {assessment.due_date || 'No due date'} ·{' '}
-                        {assessment.weight}%
+                      <div className="text-[11px] text-[#71717A]">
+                        {categoryName} · {assessment.due_date || 'No due date'}
                       </div>
                     </div>
                   </div>
@@ -237,7 +253,7 @@ export function AssessmentsPage() {
                     >
                       <Edit2 className="h-3.5 w-3.5 text-[#5CD8B4]" />
                       <span>
-                        {pct !== null ? `${pct.toFixed(0)}%` : 'Score'}
+                        {pct !== null ? 'Edit score' : 'Add score'}
                       </span>
                     </button>
                     <a
@@ -266,6 +282,9 @@ export function AssessmentsPage() {
           subject={editingPair.subject}
           categories={snapshot.categories.filter(
             (c) => c.subject_id === editingPair.subject.id,
+          )}
+          assessments={snapshot.assessments.filter(
+            (assessment) => assessment.subject_id === editingPair.subject.id,
           )}
           editing={editingPair.assessment}
         />

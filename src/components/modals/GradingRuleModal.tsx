@@ -87,8 +87,8 @@ export function GradingRuleModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={editing ? 'Edit grading rule' : 'Add grading rule'}
-      description="Define the percentage range that converts into a grade."
+      title={editing ? 'Edit grade range' : 'Add grade range'}
+      description="Choose which score percentages receive this grade."
       maxWidthClass="max-w-md"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -98,7 +98,7 @@ export function GradingRuleModal({
               htmlFor="rule-min"
               className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
             >
-              Minimum %
+              Lowest score (%)
             </label>
             <input
               id="rule-min"
@@ -126,7 +126,7 @@ export function GradingRuleModal({
               htmlFor="rule-max"
               className="block text-sm font-medium text-[#A1A1AA] mb-1.5"
             >
-              Maximum %
+              Highest score (%)
             </label>
             <input
               id="rule-max"
@@ -193,7 +193,7 @@ export function GradingRuleModal({
             disabled={saving}
             className="min-h-[44px] px-5 rounded-xl bg-[#5CD8B4] hover:bg-[#78E6C6] text-[#07080A] text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : editing ? 'Save rule' : 'Add rule'}
+            {saving ? 'Saving…' : editing ? 'Save range' : 'Add range'}
           </button>
         </div>
       </form>

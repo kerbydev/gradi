@@ -23,7 +23,7 @@ export function SemestersPage() {
       await api.updateSemester(session.user.id, semester.id, {
         status: 'archived',
       });
-      showToast('info', 'Semester archived');
+      showToast('info', 'Semester moved to past semesters');
     } else {
       await api.setActiveSemester(session.user.id, semester.id, true);
       showToast('success', 'Active semester updated');
@@ -64,7 +64,7 @@ export function SemestersPage() {
         <EmptyState
           icon={<CalendarRange className="h-6 w-6" />}
           title="No semesters yet"
-          description="Create your first semester so you can start adding classes and recording scores."
+          description="Create your current semester first. Then add your subjects and start recording scores."
           actionLabel="Add semester"
           onAction={() => {
             setEditing(null);
@@ -98,13 +98,13 @@ export function SemestersPage() {
                         <StatusBadge
                           variant="emerald"
                           icon="check"
-                          label="Active"
+                          label="Current"
                         />
                       ) : (
                         <StatusBadge
                           variant="muted"
                           icon="archive"
-                          label="Archived"
+                          label="Past"
                         />
                       )}
                     </div>
@@ -125,12 +125,12 @@ export function SemestersPage() {
                     {semester.status === 'active' ? (
                       <>
                         <Archive className="h-3.5 w-3.5 text-[#A1A1AA]" />
-                        <span>Archive</span>
+                        <span>Mark as past</span>
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#5CD8B4]" />
-                        <span>Set active</span>
+                        <span>Make current</span>
                       </>
                     )}
                   </button>

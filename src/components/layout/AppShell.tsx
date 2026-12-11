@@ -7,7 +7,9 @@ import {
   Home,
   LogOut,
   Menu,
+  Moon,
   Settings,
+  Sun,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -15,6 +17,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { TERM_SHORT_LABELS } from '@/services/constants';
 import { useAppState } from '@/state/AppStateContext';
 import { useRouter } from '@/state/RouterContext';
+import { useTheme } from '@/state/ThemeContext';
 
 interface NavItem {
   label: string;
@@ -40,7 +43,7 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <BookOpen className="h-4 w-4" />,
   },
   {
-    label: 'Tasks',
+    label: 'Assessments',
     shortLabel: 'Tasks',
     href: '#/assessments',
     matchPaths: ['/assessments'],
@@ -62,6 +65,19 @@ const PRIMARY_NAV: NavItem[] = [
   },
 ];
 
+function getPageDescription(path: string): string {
+  if (path === '/dashboard') return 'Your grades, subjects, and upcoming deadlines.';
+  if (path === '/semesters') return 'Organize your school terms and choose the current semester.';
+  if (path === '/subjects' || path.startsWith('/subjects/')) return 'View subject progress, scores, and final grades.';
+  if (path === '/assessments') return 'Keep track of quizzes, assignments, labs, and exams.';
+  if (path === '/gwa' || path === '/gwa-calculator') return 'See how your saved final grades combine into your General Weighted Average.';
+  if (path === '/grade-calculator') return 'Turn points or percentages into a grade.';
+  if (path === '/grade-predictor') return 'Explore the scores you may need to reach a goal.';
+  if (path === '/history' || path === '/analytics') return 'Review your grades and progress across semesters.';
+  if (path === '/settings') return 'Manage your profile, grading scale, and account.';
+  return 'Your Gradi workspace.';
+}
+
 export function AppShell({
   title,
   children,
@@ -70,6 +86,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const { path, navigate } = useRouter();
+  const { mode, toggleMode } = useTheme();
   const { snapshot, selectedSemester, selectSemester, signOutAction } =
     useAppState();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -154,8 +171,8 @@ export function AppShell({
                 aria-current={active ? 'page' : undefined}
                 className={`min-h-[44px] px-3 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4] ${
                   active
-                    ? 'bg-[#5CD8B4]/12 text-[#5CD8B4] border border-[#5CD8B4]/25 shadow-[inset_0_1px_0_rgba(120,230,198,0.12)]'
-                    : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-[#DDF7EB] text-[#168264] border border-[#9BDFC1] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]'
+                    : 'text-[#53645B] hover:text-[#20332A] hover:bg-[#F1F6F1] border border-transparent'
                 }`}
               >
                 <span
@@ -216,7 +233,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen text-white flex">
-      <aside className="hidden lg:block w-[218px] shrink-0 border-r border-white/[0.06] bg-[#08090C]/90 backdrop-blur-xl sticky top-0 h-screen">
+      <aside className="gradi-sidebar hidden lg:block w-[218px] shrink-0 border-r border-white/[0.06] bg-[#08090C]/90 backdrop-blur-xl sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -229,7 +246,7 @@ export function AppShell({
           />
           <aside
             aria-label="Mobile navigation"
-            className="relative z-10 w-[264px] max-w-[82vw] h-full bg-[#141418]/95 backdrop-blur-xl border-r border-[#26262C] shadow-2xl"
+            className="gradi-sidebar relative z-10 w-[264px] max-w-[82vw] h-full bg-[#141418]/95 backdrop-blur-xl border-r border-[#26262C] shadow-2xl"
           >
             {renderSidebarContent()}
           </aside>
@@ -238,7 +255,7 @@ export function AppShell({
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080A]/75 backdrop-blur-xl">
-          <div className="max-w-[1020px] mx-auto px-5 sm:px-8 min-h-[64px] py-2 flex items-center justify-between gap-3">
+          <div className="max-w-[1160px] mx-auto px-4 sm:px-8 min-h-[72px] py-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -248,12 +265,22 @@ export function AppShell({
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-white truncate">
-                {title}
-              </h1>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-semibold tracking-tight text-white truncate">{title}</h1>
+                <p className="hidden sm:block text-[11px] text-[#A1A1AA] truncate">{getPageDescription(path)}</p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleMode}
+                aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="min-h-[40px] min-w-[40px] rounded-full border border-[#26262C] bg-[#141418] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-white inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4]"
+              >
+                {mode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
               {semesters.length > 0 && (
                 <label className="sr-only" htmlFor="global-semester-switcher">
                   Select semester
@@ -269,7 +296,7 @@ export function AppShell({
                   {semesters.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.academic_year} · {TERM_SHORT_LABELS[s.term]}
-                      {s.status === 'active' ? ' (Active)' : ''}
+                      {s.status === 'active' ? ' (Current)' : ' (Past)'}
                     </option>
                   ))}
                 </select>
@@ -283,19 +310,20 @@ export function AppShell({
                 }}
                 aria-label="Manage semesters"
                 title="Manage semesters"
-                className={`min-h-[40px] min-w-[40px] rounded-full border inline-flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4] ${
+                className={`min-h-[40px] min-w-[40px] sm:px-3 rounded-full border inline-flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CD8B4] ${
                   path === '/semesters'
                     ? 'bg-[#5CD8B4]/12 border-[#5CD8B4]/35 text-[#5CD8B4]'
                     : 'bg-[#141418] hover:bg-[#1E1E24] border-[#26262C] text-[#A1A1AA] hover:text-white'
                 }`}
               >
                 <CalendarRange className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline text-xs font-medium">Manage semesters</span>
               </a>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1020px] mx-auto px-5 sm:px-8 py-6 sm:py-9 pb-28 lg:pb-12">
+        <main className="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-6 sm:py-9 pb-28 lg:pb-12">
           {children}
         </main>
 

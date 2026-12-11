@@ -91,7 +91,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className={`w-full ${maxWidthClass} max-h-[92vh] flex flex-col rounded-t-[24px] sm:rounded-[22px] bg-[#111217]/95 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_60px_rgba(0,0,0,0.7)]`}
+        className={`w-full ${maxWidthClass} max-h-[92vh] flex flex-col rounded-t-[24px] sm:rounded-[22px] bg-[#111217]/95 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_24px_60px_rgba(35,65,48,0.18)]`}
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6 border-b border-white/[0.07]">
           <div>

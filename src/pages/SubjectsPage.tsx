@@ -48,7 +48,7 @@ export function SubjectsPage() {
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
           title="Create a semester first"
-          description="Every subject belongs to a school term. Create your semester and you’ll be ready to add classes."
+          description="Every subject belongs to a semester. Create one for this term, then add your subjects."
           actionLabel="Create semester"
           onAction={() => setSemesterModalOpen(true)}
         />
@@ -66,7 +66,7 @@ export function SubjectsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-3 py-1 rounded-full bg-[#141418] border border-[#26262C] text-xs font-medium text-white tabular-nums">
             {selectedSemesterSubjects.length}{' '}
-            {selectedSemesterSubjects.length === 1 ? 'class' : 'classes'} ·{' '}
+            {selectedSemesterSubjects.length === 1 ? 'subject' : 'subjects'} ·{' '}
             {formatUnits(totalUnits)}
           </span>
         </div>
@@ -86,8 +86,8 @@ export function SubjectsPage() {
       {selectedSemesterSubjects.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
-          title="No classes yet"
-          description="Add your classes for this term to track scores and final grades."
+          title="No subjects yet"
+          description="Add your subjects for this term to track scores and final grades."
           actionLabel="Add subject"
           onAction={() => {
             setEditing(null);
@@ -122,7 +122,7 @@ export function SubjectsPage() {
                       </span>
                       {!subject.counts_in_gwa && (
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#1E1E24] text-[#71717A]">
-                          Not in GWA
+                          Excluded from GWA
                         </span>
                       )}
                     </div>
@@ -219,6 +219,7 @@ export function SubjectsPage() {
         onClose={() => setSubjectModalOpen(false)}
         editing={editing}
         semesterId={selectedSemester.id}
+        onCreated={(subject) => navigate(`#/subjects/${subject.id}`)}
       />
 
       <ConfirmDialog

@@ -70,7 +70,7 @@ export function SubjectPerformanceBarChart({
                   y1={y}
                   x2={svgWidth}
                   y2={y}
-                  stroke="#1E1E24"
+                  stroke="#DEE7DF"
                   strokeDasharray={tick === 0 ? undefined : '3 3'}
                 />
                 <text
@@ -109,7 +109,7 @@ export function SubjectPerformanceBarChart({
                   rx={8}
                   fill={
                     d.percentage === null
-                      ? '#26262C'
+                      ? '#D9E5DB'
                       : isHovered
                         ? 'url(#gradiBarHover)'
                         : 'url(#gradiBarGrad)'
@@ -121,7 +121,7 @@ export function SubjectPerformanceBarChart({
                     x={cx}
                     y={y - 6}
                     textAnchor="middle"
-                    fill={isHovered ? '#FFFFFF' : '#A1A1AA'}
+                    fill={isHovered ? '#20332A' : '#53645B'}
                     fontSize="10"
                     fontWeight="600"
                     className="tabular-nums"
@@ -133,7 +133,7 @@ export function SubjectPerformanceBarChart({
                   x={cx}
                   y={chartHeight - 12}
                   textAnchor="middle"
-                  fill={isHovered ? '#FFFFFF' : '#A1A1AA'}
+                  fill={isHovered ? '#20332A' : '#53645B'}
                   fontSize="11"
                   fontWeight="500"
                 >

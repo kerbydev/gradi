@@ -32,10 +32,10 @@ function resolvePageMeta(path: string): { title: string; docTitle: string } {
     return { title: 'Subjects', docTitle: 'Subjects — Gradi' };
   }
   if (path.startsWith('/subjects/')) {
-    return { title: 'Subject Workspace', docTitle: 'Subject — Gradi' };
+    return { title: 'Subject', docTitle: 'Subject — Gradi' };
   }
   if (path === '/assessments') {
-    return { title: 'Tasks & Deadlines', docTitle: 'Tasks & Deadlines — Gradi' };
+    return { title: 'Assessments & Deadlines', docTitle: 'Assessments & Deadlines — Gradi' };
   }
   if (path === '/grade-calculator') {
     return { title: 'Grade Calculator', docTitle: 'Grade Calculator — Gradi' };

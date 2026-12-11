@@ -215,8 +215,8 @@ export function SemesterModal({
             onChange={(e) => setStatus(e.target.value as SemesterStatus)}
             className="w-full min-h-[44px] rounded-xl bg-[#1E1E24] border border-[#26262C] px-3.5 text-sm text-white focus:outline-none focus:border-[#5CD8B4] focus:ring-1 focus:ring-[#5CD8B4]"
           >
-            <option value="active">Active (current semester)</option>
-            <option value="archived">Archived (past or finished)</option>
+            <option value="active">Current semester</option>
+            <option value="archived">Past or finished</option>
           </select>
         </div>
 

@@ -76,14 +76,14 @@ export function HistoryView({
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="gradi-hero-glow rounded-2xl p-5">
-          <span className="text-xs font-medium text-[#5CD8B4]">All-Time GWA</span>
+          <span className="text-xs font-medium text-[#5CD8B4]">Cumulative GWA</span>
           <div className="text-3xl font-bold text-white tabular-nums mt-2">
             {formatGwa(cumulative.gwa, decimals)}
           </div>
         </div>
 
         <div className="gradi-card p-5">
-          <span className="text-xs font-medium text-[#A1A1AA]">Counted units</span>
+          <span className="text-xs font-medium text-[#A1A1AA]">Units included in GWA</span>
           <div className="text-3xl font-bold text-white tabular-nums mt-2">
             {cumulative.countedUnits}
           </div>
@@ -106,7 +106,7 @@ export function HistoryView({
 
       <div className="gradi-card p-5 space-y-4">
         <h3 className="text-base font-semibold text-white">
-          Compare Semesters
+          Compare semesters
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -137,7 +137,7 @@ export function HistoryView({
                 {semesters.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.academic_year} · {TERM_SHORT_LABELS[s.term]} (
-                    {s.status === 'active' ? 'Active' : 'Archived'})
+                    {s.status === 'active' ? 'Current' : 'Past'})
                   </option>
                 ))}
               </select>
@@ -154,7 +154,7 @@ export function HistoryView({
                   </div>
                   <div>
                     <span className="text-[11px] text-[#71717A] block">
-                      Counted units
+                      Units included in GWA
                     </span>
                     <span className="text-lg font-semibold text-white">
                       {side.sum.gwaSummary.countedUnits}
@@ -212,7 +212,7 @@ export function HistoryView({
                           <StatusBadge
                             variant="muted"
                             icon="archive"
-                            label="Archived"
+                            label="Past"
                           />
                         )}
                       </div>
